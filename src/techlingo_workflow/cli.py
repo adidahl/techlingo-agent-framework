@@ -24,7 +24,9 @@ app = typer.Typer(no_args_is_help=True)
 
 # Workspace-centric course commands (ARCHITECTURE.md Phase 1): init/build/compile/status.
 from .cli_course import course_app  # noqa: E402
+from .cli_materials import materials_app  # noqa: E402
 
+course_app.add_typer(materials_app, name="materials")
 app.add_typer(course_app, name="course")
 
 

@@ -1,0 +1,604 @@
+{
+  "schema_version": "materials-v1",
+  "variant": "c",
+  "style": "deeper_explanation",
+  "title": "Choose a model for the work",
+  "estimated_duration_minutes": 8,
+  "concept_ids": [
+    "gpt-5x-family",
+    "claude-opus-45",
+    "mistral-large-3",
+    "gpt-41",
+    "model-selection-by-workload",
+    "foundry-tools-for-defined-use-cases"
+  ],
+  "blocks": [
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Frames model-selection-by-workload as an architectural decision, not a preference."
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Why model choice is a design decision"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Select a model by task type",
+              "line_start": 64,
+              "line_end": 77,
+              "page": null,
+              "excerpt_hash": "bb714e6b1549600a9346b048f84390d593c5dedf846ce673982a6c12aef829cc"
+            }
+          ],
+          "note": null
+        },
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "model-selection-by-workload, foundry-tools-for-defined-use-cases"
+        }
+      ],
+      "type": "paragraph",
+      "text": "Microsoft Foundry exposes more than a thousand models. Picking the wrong one does not cause a runtime error — it causes silent quality, cost, or latency problems that surface only in production. The decision therefore belongs early in system design, not after deployment. The right starting point is always the workload: what task must be performed, what constraints apply, and whether a prebuilt Foundry tool already solves the problem."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Select a model by task type",
+              "line_start": 64,
+              "line_end": 77,
+              "page": null,
+              "excerpt_hash": "bb714e6b1549600a9346b048f84390d593c5dedf846ce673982a6c12aef829cc"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "diagram",
+      "asset_id": "model-selection-decision-flow",
+      "title": "Model selection decision flow",
+      "alt": "Decision flow: start at Workload, branch to Well-defined use case leading to Foundry Tool, or branch to Task type leading to Model family selection.",
+      "nodes": [
+        {
+          "id": "workload",
+          "label": "Workload"
+        },
+        {
+          "id": "well_defined",
+          "label": "Well-defined use case?"
+        },
+        {
+          "id": "foundry_tool",
+          "label": "Foundry Tool"
+        },
+        {
+          "id": "task_type",
+          "label": "Task type + constraints"
+        },
+        {
+          "id": "model_family",
+          "label": "Model family selection"
+        }
+      ],
+      "edges": [
+        {
+          "source": "workload",
+          "target": "well_defined",
+          "label": null
+        },
+        {
+          "source": "well_defined",
+          "target": "foundry_tool",
+          "label": "Yes"
+        },
+        {
+          "source": "well_defined",
+          "target": "task_type",
+          "label": "No"
+        },
+        {
+          "source": "task_type",
+          "target": "model_family",
+          "label": null
+        }
+      ]
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "foundry-tools-for-defined-use-cases"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Prebuilt Foundry tools: when the use case is already solved"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Select a model by task type",
+              "line_start": 64,
+              "line_end": 77,
+              "page": null,
+              "excerpt_hash": "bb714e6b1549600a9346b048f84390d593c5dedf846ce673982a6c12aef829cc"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "definition",
+      "term": "Foundry tool",
+      "definition": "A prebuilt capability within Microsoft Foundry, powered by a preconfigured model, that delivers predictable performance, built-in compliance, and fast time to value for a well-defined use case without requiring custom model selection or fine-tuning."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Select a model by task type",
+              "line_start": 64,
+              "line_end": 77,
+              "page": null,
+              "excerpt_hash": "bb714e6b1549600a9346b048f84390d593c5dedf846ce673982a6c12aef829cc"
+            }
+          ],
+          "note": null
+        },
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "foundry-tools-for-defined-use-cases: confusable with model-selection-by-workload"
+        }
+      ],
+      "type": "paragraph",
+      "text": "Choosing a Foundry tool rather than a raw model is a deliberate trade-off: you accept less flexibility in exchange for compliance guarantees, vendor-managed model updates, and a faster path to production. This choice is most appropriate when the requirement is stable and narrow — for example, a document translation pipeline with a fixed language pair — and less appropriate when the task is exploratory or requires custom reasoning chains."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "model-selection-by-workload"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Selecting by workload: the task-type framework"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Select a model by task type",
+              "line_start": 64,
+              "line_end": 77,
+              "page": null,
+              "excerpt_hash": "bb714e6b1549600a9346b048f84390d593c5dedf846ce673982a6c12aef829cc"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "When no prebuilt tool fits, workload analysis drives model selection. Task type is the primary axis: what the model must do determines which families are candidates. A second axis is constraints — latency, cost, context window, modality, and domain. Only after both axes are clear should a specific model family be chosen."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Select a model by task type",
+              "line_start": 64,
+              "line_end": 77,
+              "page": null,
+              "excerpt_hash": "bb714e6b1549600a9346b048f84390d593c5dedf846ce673982a6c12aef829cc"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "comparison_table",
+      "caption": "Task types and recommended model families in Foundry",
+      "columns": [
+        "Task",
+        "Recommended model families",
+        "Key capability"
+      ],
+      "rows": [
+        [
+          "Chat",
+          "GPT-5.x chat, Claude Sonnet/Opus, Mistral Large 3, DeepSeek V3.1, Phi-4, Llama",
+          "Reasoning, conversation tuning, safety"
+        ],
+        [
+          "Coding",
+          "GPT-5.1-codex, Claude Sonnet",
+          "Complex agent flows"
+        ],
+        [
+          "Summarization",
+          "GPT-5.x reasoning, Claude Opus/Sonnet",
+          "Long-context, high-quality compression"
+        ],
+        [
+          "Embeddings",
+          "text-embedding-3-small",
+          "Semantic vector representations"
+        ],
+        [
+          "Multimodal",
+          "Phi-4-multimodal-instruct, GPT-5.x chat multimodal, Mistral Large 3",
+          "Images, audio, video in chat completions"
+        ],
+        [
+          "Industry/domain-specific",
+          "Domain-tuned catalog models",
+          "Finance, healthcare, legal applications"
+        ]
+      ]
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "gpt-5x-family"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "GPT-5.x: reasoning depth as a dial"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Commonly used model families",
+              "line_start": 45,
+              "line_end": 59,
+              "page": null,
+              "excerpt_hash": "ab8a9479d8707337f5fa4654a152c539bc14eb8a1ba883b411dd34453d22e0ed"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "GPT-5.x is optimized for multi-step reasoning, structured logic, planning, long-context understanding, and orchestrating multi-tool agents. Its defining architectural feature — adjustable thinking levels — is not merely a performance option; it is the mechanism that lets developers explicitly trade response latency for reasoning accuracy. A developer building a real-time chat feature would lower the thinking level to reduce latency, while the same developer generating a technical report overnight would raise it to maximize accuracy. This dial is absent in most other families, which is the principal differentiator of GPT-5.x."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Commonly used model families",
+              "line_start": 45,
+              "line_end": 59,
+              "page": null,
+              "excerpt_hash": "ab8a9479d8707337f5fa4654a152c539bc14eb8a1ba883b411dd34453d22e0ed"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "callout",
+      "kind": "note",
+      "title": "GPT-5 family availability",
+      "text": "Registration is currently required for the GPT-5 model family, which restricts its availability in Foundry. Teams that cannot register should evaluate GPT-4.1 or another family for immediate deployment."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "gpt-41"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "GPT-4.1: universally accessible low-latency inference"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Commonly used model families",
+              "line_start": 45,
+              "line_end": 59,
+              "page": null,
+              "excerpt_hash": "ab8a9479d8707337f5fa4654a152c539bc14eb8a1ba883b411dd34453d22e0ed"
+            }
+          ],
+          "note": null
+        },
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "gpt-41: confusable with gpt-5x-family and mistral-large-3"
+        }
+      ],
+      "type": "paragraph",
+      "text": "GPT-4.1 is available to all Foundry users without registration — a practical prerequisite that makes it the default choice when GPT-5.x access is blocked. Its design prioritizes speed, efficiency, and low-latency inference, which makes it better suited than reasoning-heavy models for high-volume interactive workloads such as real-time chat and customer support. A confusable mistake is selecting GPT-5.x for a high-volume chat workload because the reasoning capability seems safer; the cost and latency overhead of higher thinking levels would degrade the user experience at scale."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "claude-opus-45"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Claude Opus 4.5: frontier capability for complex agents"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Commonly used model families",
+              "line_start": 45,
+              "line_end": 59,
+              "page": null,
+              "excerpt_hash": "ab8a9479d8707337f5fa4654a152c539bc14eb8a1ba883b411dd34453d22e0ed"
+            }
+          ],
+          "note": null
+        },
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "claude-opus-45: confusable with gpt-5x-family and mistral-large-3"
+        }
+      ],
+      "type": "paragraph",
+      "text": "Claude Opus 4.5 from Anthropic is positioned as a frontier-level model for scenarios that demand the highest sophistication: multi-step computer-use tasks, complex code reasoning across multiple files, and processing large input or output windows such as long specifications or extended research notes. The prerequisite understanding here is window size: Opus 4.5's large context window is not merely a convenience — it is architecturally necessary for tasks where the relevant evidence spans thousands of lines. Confusing Claude Opus 4.5 with GPT-5.x is common because both handle agents and code; the practical differentiator is that Opus 4.5 is Anthropic's most intelligent model and explicitly rated for computer-use automation, while GPT-5.x's strength is configurable reasoning depth and tool orchestration."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Commonly used model families",
+              "line_start": 45,
+              "line_end": 59,
+              "page": null,
+              "excerpt_hash": "ab8a9479d8707337f5fa4654a152c539bc14eb8a1ba883b411dd34453d22e0ed"
+            }
+          ],
+          "note": null
+        },
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "claude-opus-45"
+        }
+      ],
+      "type": "example",
+      "title": "Multi-file code review agent",
+      "text": "An engineering team needs an agent to review pull requests that span 50 source files and generate a structured review report. The large context window and complex code reasoning of Claude Opus 4.5 make it the appropriate choice. GPT-4.1 would struggle with the window size, and Mistral Large 3, while capable in quality, is not specifically positioned for multi-file code diffs of this scale."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "mistral-large-3"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Mistral Large 3: quality with cost and latency flexibility"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Commonly used model families",
+              "line_start": 45,
+              "line_end": 59,
+              "page": null,
+              "excerpt_hash": "ab8a9479d8707337f5fa4654a152c539bc14eb8a1ba883b411dd34453d22e0ed"
+            }
+          ],
+          "note": null
+        },
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "mistral-large-3: confusable with gpt-5x-family and claude-opus-45"
+        }
+      ],
+      "type": "paragraph",
+      "text": "Mistral Large 3 from Mistral AI is a state-of-the-art general-purpose model curated in the Foundry catalog. Its design objective is strong quality with efficient throughput, making it a practical alternative to flagship models when the workload does not require the extreme reasoning depth of GPT-5.x or the frontier agent capabilities of Claude Opus 4.5. It is well suited to multilingual drafting, structured business report generation, and medium-latency agent tasks where cost and latency trade-offs matter. The confusable risk is treating Mistral Large 3 as a lower-quality fallback; it is positioned as state-of-the-art, but optimized for efficiency rather than maximum reasoning depth."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "model-selection-by-workload, foundry-tools-for-defined-use-cases"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Connecting the decisions: a practical selection process"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Select a model by task type",
+              "line_start": 64,
+              "line_end": 77,
+              "page": null,
+              "excerpt_hash": "bb714e6b1549600a9346b048f84390d593c5dedf846ce673982a6c12aef829cc"
+            },
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Commonly used model families",
+              "line_start": 45,
+              "line_end": 59,
+              "page": null,
+              "excerpt_hash": "ab8a9479d8707337f5fa4654a152c539bc14eb8a1ba883b411dd34453d22e0ed"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "steps",
+      "title": "How to select a model or tool in Foundry",
+      "items": [
+        "Define the workload: what task must be performed, at what volume, latency, and cost envelope.",
+        "Ask whether a prebuilt Foundry tool already covers the use case. If yes, prefer it for predictable performance, built-in compliance, and faster delivery.",
+        "If no Foundry tool fits, identify the task type from the framework: chat, coding, summarization, embeddings, multimodal, or domain-specific.",
+        "Apply constraints to filter candidate families: availability (GPT-4.1 for all users; GPT-5.x requires registration), context window needs, latency targets, and cost.",
+        "Match the dominant workload characteristic to the family strength: configurable reasoning depth → GPT-5.x; large-window complex agents or computer use → Claude Opus 4.5; efficient quality with flexible cost/latency → Mistral Large 3; high-volume low-latency interaction → GPT-4.1.",
+        "Validate the choice using Foundry benchmarks, leaderboards, and side-by-side comparisons before committing to a deployment."
+      ]
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Commonly used model families",
+              "line_start": 45,
+              "line_end": 59,
+              "page": null,
+              "excerpt_hash": "ab8a9479d8707337f5fa4654a152c539bc14eb8a1ba883b411dd34453d22e0ed"
+            }
+          ],
+          "note": null
+        },
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "gpt-5x-family, claude-opus-45, mistral-large-3, gpt-41 confusable_with relationships"
+        }
+      ],
+      "type": "callout",
+      "kind": "tip",
+      "title": "Confusable families: the key distinctions",
+      "text": "GPT-5.x and Claude Opus 4.5 both handle agents and code — distinguish them by the adjustable thinking levels (GPT-5.x) versus large-window computer-use strength (Claude Opus 4.5). Mistral Large 3 overlaps with both but is optimized for cost/latency efficiency rather than maximum reasoning depth. GPT-4.1 is the speed-first, universally available choice — not a substitute for reasoning-heavy work."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Commonly used model families",
+              "line_start": 45,
+              "line_end": 59,
+              "page": null,
+              "excerpt_hash": "ab8a9479d8707337f5fa4654a152c539bc14eb8a1ba883b411dd34453d22e0ed"
+            },
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Select a model by task type",
+              "line_start": 64,
+              "line_end": 77,
+              "page": null,
+              "excerpt_hash": "bb714e6b1549600a9346b048f84390d593c5dedf846ce673982a6c12aef829cc"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "summary",
+      "title": "Summary",
+      "points": [
+        "Model selection is a design decision driven by workload task type and constraints, not personal preference.",
+        "For well-defined use cases, a prebuilt Foundry tool delivers predictable performance, built-in compliance, and faster time to value.",
+        "GPT-5.x suits multi-step reasoning, planning, and agent orchestration; its adjustable thinking levels trade speed for accuracy.",
+        "Claude Opus 4.5 is Anthropic's most intelligent model, optimized for sophisticated agents, complex multi-file code reasoning, computer use, and large context windows.",
+        "Mistral Large 3 is a state-of-the-art general-purpose model offering strong quality with efficient throughput and flexible cost and latency trade-offs.",
+        "GPT-4.1 is available to all Foundry users and is optimized for speed, efficiency, and low-latency inference in high-volume interactive applications.",
+        "Apply the task-type framework first, then filter by availability, context window, latency, and cost before committing to a model family."
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "model-selection-decision-flow",
+      "path": "assets/c-model-selection-decision-flow.svg",
+      "media_type": "image/svg+xml",
+      "sha256": "6844ac548eb690ebc76f3aac41fd066010e66bf2627443428bfc86a415bc564b",
+      "width": 960,
+      "height": 740,
+      "alt": "Decision flow: start at Workload, branch to Well-defined use case leading to Foundry Tool, or branch to Task type leading to Model family selection.",
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "8. Get started with generative AI and agents in Azure.md",
+              "heading": "Select a model by task type",
+              "line_start": 64,
+              "line_end": 77,
+              "page": null,
+              "excerpt_hash": "bb714e6b1549600a9346b048f84390d593c5dedf846ce673982a6c12aef829cc"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "source_page": null
+    }
+  ],
+  "review": {
+    "passed": true,
+    "reviewer": "generator-self-review",
+    "issues": []
+  },
+  "brief_hash": "6e9c5b3eed8d57c6a7c45466f27c081a5728cf4a13c18f351bf2d5b14b47bb6d"
+}

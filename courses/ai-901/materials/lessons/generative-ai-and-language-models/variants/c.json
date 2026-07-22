@@ -1,0 +1,648 @@
+{
+  "schema_version": "materials-v1",
+  "variant": "c",
+  "style": "deeper_explanation",
+  "title": "Generative AI and Language Models",
+  "estimated_duration_minutes": 8,
+  "concept_ids": [
+    "generative-ai-foundations",
+    "language-model-sizes",
+    "language-relationships",
+    "prompt-and-completion",
+    "next-token-probability",
+    "human-prediction-clues"
+  ],
+  "blocks": [
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "generative-ai-foundations"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "From Mathematics to Meaning: How Generative AI Works"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "Generative AI can produce human-like original content—poetry, prose, computer code—with results that seem almost magical. That impression is understandable, but no wizardry is involved. The capability emerges from mathematical techniques incrementally discovered and refined over many years of research into statistics, data science, machine learning, and computer science. Understanding those techniques dissolves the mystery and reveals a coherent chain of decisions, each building on the last."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "callout",
+      "kind": "note",
+      "title": "Why this matters",
+      "text": "Generative AI's growing public relevance means it may shape future uses of AI across many fields—not just technology roles. A grounded understanding helps you reason about those possibilities rather than react to apparent magic."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "language-model-sizes"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "LLMs and SLMs: Size as a Design Decision"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "definition",
+      "term": "Large Language Model (LLM)",
+      "definition": "A model that represents relationships among words, phrases, and other tokens across a large vocabulary. The word 'large' refers both to vocabulary coverage and to the scale of parameters used to encode those relationships."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "definition",
+      "term": "Small Language Model (SLM)",
+      "definition": "A more compact relative of an LLM. An SLM trades some breadth of vocabulary and parameter count for reduced compute and memory requirements, making it suitable for constrained deployment scenarios."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "generative-ai-foundations; language-model-sizes — confusable_with relationship"
+        }
+      ],
+      "type": "callout",
+      "kind": "tip",
+      "title": "Don't confuse model size with generative AI itself",
+      "text": "Generative AI is the broader capability—producing original content. LLMs and SLMs are specific architectures that implement that capability. Knowing one does not automatically explain the other: you can understand what generative AI is without yet knowing how LLMs differ from SLMs in scale."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "language-relationships"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Two Kinds of Relationship a Model Must Learn"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            },
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Attention and embeddings",
+              "line_start": 89,
+              "line_end": 114,
+              "page": null,
+              "excerpt_hash": "a0c89baf10a4c86bfe93ecaa2ca7b5b45cbd97a0e065855fd02a6ab23233026c"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "At the core of any language model are two distinct types of relationship. Linguistic relationships describe how language units combine in meaningful structures—grammar, word order, syntactic roles. Semantic relationships describe connections in meaning—that 'dog' and 'puppy' refer to similar entities, that 'heard' implies a sound source. A model needs both to do more than pattern-match: it uses linguistic relationships to form valid sentences and semantic relationships to ensure those sentences are meaningful and relevant."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Attention and embeddings",
+              "line_start": 89,
+              "line_end": 114,
+              "page": null,
+              "excerpt_hash": "a0c89baf10a4c86bfe93ecaa2ca7b5b45cbd97a0e065855fd02a6ab23233026c"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "comparison_table",
+      "caption": "Linguistic vs. semantic relationships in language models",
+      "columns": [
+        "Dimension",
+        "Linguistic Relationships",
+        "Semantic Relationships"
+      ],
+      "rows": [
+        [
+          "What they capture",
+          "How units combine in structures (grammar, syntax)",
+          "Connections in meaning (categories, associations)"
+        ],
+        [
+          "Example",
+          "'dog' can be a subject; verbs follow nouns in certain patterns",
+          "'dog' and 'puppy' point in similar vector directions; 'heard' implies a sound"
+        ],
+        [
+          "Role in generation",
+          "Ensures output is grammatically valid",
+          "Ensures output is meaningful and contextually relevant"
+        ]
+      ]
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "human-prediction-clues"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "How Humans Predict Words—and Why That Matters"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "Before examining what the model does, it helps to examine what humans do—because the model is trained to replicate equivalent abilities. When you hear 'I heard a dog …' you draw on three resources: a large vocabulary of words to consider, learned linguistic structures that tell you how words relate in sentences, and semantic concepts—meaning-based knowledge that something heard must be a sound, and that dogs make specific sounds. These three resources together make 'bark' a strong prediction and 'skateboard' an implausible one."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "steps",
+      "title": "The three human resources for word prediction",
+      "items": [
+        "Draw from a large vocabulary—many candidate words exist.",
+        "Apply learned linguistic structures—know how words legally combine in sentences.",
+        "Apply semantic concepts—use meaning-based knowledge about categories and likely events (hearing implies sound; dogs make specific sounds)."
+      ]
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "human-prediction-clues; language-relationships — confusable_with relationship clarified"
+        }
+      ],
+      "type": "callout",
+      "kind": "note",
+      "title": "Connecting human clues to language relationships",
+      "text": "The three human resources map directly onto what language models encode: vocabulary coverage corresponds to token sets, linguistic structures correspond to linguistic relationships, and semantic concepts correspond to semantic relationships. This parallel is intentional—the model is designed to replicate these abilities mathematically."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "prompt-and-completion; next-token-probability"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Prompts, Completions, and the Prediction Loop"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "definition",
+      "term": "Prompt",
+      "definition": "A question, command, or casual comment given to a language model as input. The prompt starts a sequence that the model extends token by token."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "definition",
+      "term": "Completion",
+      "definition": "The continuation or response that the model generates from a prompt. Each token in the completion is the model's best prediction for what follows the sequence so far."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            },
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "Think of a language model as a very powerful version of the predictive-text feature on a phone. The prompt starts a sequence of predictions; the model does not retrieve a pre-written answer but constructs the completion one token at a time, each predicted token becoming part of the context for the next. This iterative loop continues until the model predicts that the sequence has ended."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "diagram",
+      "asset_id": "prompt-completion-loop",
+      "title": "The prompt-to-completion prediction loop",
+      "alt": "Flow diagram: Prompt feeds into Token Prediction, which outputs Next Token; Next Token is appended to Sequence, which feeds back into Token Prediction until End of Sequence is reached, producing the Completion.",
+      "nodes": [
+        {
+          "id": "prompt",
+          "label": "Prompt"
+        },
+        {
+          "id": "predict",
+          "label": "Predict Next Token"
+        },
+        {
+          "id": "append",
+          "label": "Append Token to Sequence"
+        },
+        {
+          "id": "end",
+          "label": "End of Sequence → Completion"
+        }
+      ],
+      "edges": [
+        {
+          "source": "prompt",
+          "target": "predict",
+          "label": "starts sequence"
+        },
+        {
+          "source": "predict",
+          "target": "append",
+          "label": "most probable token"
+        },
+        {
+          "source": "append",
+          "target": "predict",
+          "label": "extended sequence"
+        },
+        {
+          "source": "append",
+          "target": "end",
+          "label": "when sequence ends"
+        }
+      ]
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "next-token-probability"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Next-Token Probability: The Mechanism Behind Every Word"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            },
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Attention and embeddings",
+              "line_start": 89,
+              "line_end": 114,
+              "page": null,
+              "excerpt_hash": "a0c89baf10a4c86bfe93ecaa2ca7b5b45cbd97a0e065855fd02a6ab23233026c"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "For each position in the sequence, the model assigns probabilities across its entire vocabulary and selects the most probable token. Crucially, not all preceding tokens contribute equally. The model learns—through attention—which earlier tokens are most influential for the current prediction. In 'I heard a dog …', the tokens 'heard' and 'dog' carry much more weight than 'I' or 'a'. This is why 'bark' rises to the top: 'heard' implies a sound, and 'dog' constrains the sound to canine vocalisations. Tokens like 'skateboard' receive negligible probability because neither 'heard' nor 'dog' points toward them semantically."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            },
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "example",
+      "title": "Why 'bark' beats 'skateboard'",
+      "text": "Sequence so far: 'I heard a dog …'\n\n• 'heard' → signals an auditory event; eliminates non-sound continuations.\n• 'dog' → narrows the sound to canine-specific vocalisations.\n• Combined weight → 'bark' achieves high probability; 'skateboard' approaches zero.\n\nFor a different sequence—'When my dog was a …'—the same mechanism predicts 'puppy' rather than 'cat' or 'skateboard', because 'dog' and 'was a' together point toward an earlier life stage of the same animal."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "prompt-and-completion; next-token-probability — confusable_with relationship clarified"
+        }
+      ],
+      "type": "callout",
+      "kind": "warning",
+      "title": "Prompts and next-token prediction are not the same concept",
+      "text": "A prompt is the input artifact—what you give the model. Next-token prediction is the internal mechanism—how the model processes any sequence, including the prompt, to decide what comes next. Confusing them leads to misunderstanding why changing a prompt changes a completion: the words in the prompt alter which tokens carry the most attention weight, shifting the probability distribution for every subsequent token."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "language-relationships; next-token-probability"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "How the Transformer Encodes Relationships"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Transforming tokens with a transformer",
+              "line_start": 52,
+              "line_end": 65,
+              "page": null,
+              "excerpt_hash": "3b5995588a1b499ec402338c6f299e5de49a8bf11e6bf4527ae86f1a851709c1"
+            },
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "The mathematical structure that enables all of the above is the transformer. Its encoder block converts tokens into embeddings—vectors with linguistic and semantic attributes encoded in their numeric dimensions. Tokens used in similar contexts end up with vectors pointing in similar directions: 'dog' and 'puppy' cluster together; 'skateboard' points elsewhere. The decoder block then uses those embeddings and a technique called masked attention—where tokens after the current position are hidden during training—to predict the next most probable token. Because the correct next token is known during training, the model can compare its prediction to the truth and adjust weights across iterations, progressively reducing error."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Attention and embeddings",
+              "line_start": 89,
+              "line_end": 114,
+              "page": null,
+              "excerpt_hash": "a0c89baf10a4c86bfe93ecaa2ca7b5b45cbd97a0e065855fd02a6ab23233026c"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "callout",
+      "kind": "note",
+      "title": "Embeddings connect language relationships to next-token prediction",
+      "text": "Embeddings are the bridge between the two halves of this lesson. They are how linguistic and semantic relationships get stored as numbers, and they are what the decoder reads when assigning attention weights during next-token prediction. Without embeddings, the model would have no way to know that 'heard' and 'dog' are stronger clues than 'I' or 'a'."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            },
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "summary",
+      "title": "Summary",
+      "points": [
+        "Generative AI produces human-like original content through mathematical techniques from statistics, data science, and machine learning—not magic.",
+        "LLMs represent token relationships across large vocabularies; SLMs are more compact relatives designed for constrained deployments.",
+        "Language models encode two relationship types: linguistic (how units combine in structure) and semantic (connections in meaning).",
+        "Humans predict words using vocabulary breadth, learned linguistic structures, and semantic concepts—the same three capabilities models are trained to replicate.",
+        "A prompt is the input to a language model; a completion is the token-by-token response generated from it, like a super-powered predictive-text feature.",
+        "Next-token prediction assigns probabilities across the vocabulary for each position; attention weights determine which earlier tokens are most influential, making 'bark' far more probable than 'skateboard' after 'I heard a dog …'."
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "prompt-completion-loop",
+      "path": "assets/c-prompt-completion-loop.svg",
+      "media_type": "image/svg+xml",
+      "sha256": "ece6c0dbcbb10e21096e5bdc259053ad1168c48c947ab9db59b14a1126524401",
+      "width": 960,
+      "height": 608,
+      "alt": "Flow diagram: Prompt feeds into Token Prediction, which outputs Next Token; Next Token is appended to Sequence, which feeds back into Token Prediction until End of Sequence is reached, producing the Completion.",
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "source_page": null
+    }
+  ],
+  "review": {
+    "passed": true,
+    "reviewer": "generator-self-review",
+    "issues": []
+  },
+  "brief_hash": "64c74fbf3679afaaac1b9821b888dfb92fdba525bbb7973a961966c0f3bbca7e"
+}

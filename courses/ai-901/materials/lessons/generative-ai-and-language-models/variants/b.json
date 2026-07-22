@@ -1,0 +1,485 @@
+{
+  "schema_version": "materials-v1",
+  "variant": "b",
+  "style": "worked_examples",
+  "title": "Generative AI and Language Models",
+  "estimated_duration_minutes": 6,
+  "concept_ids": [
+    "generative-ai-foundations",
+    "language-model-sizes",
+    "language-relationships",
+    "prompt-and-completion",
+    "next-token-probability",
+    "human-prediction-clues"
+  ],
+  "blocks": [
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Frames the lesson SLO across all six concept IDs"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "How Language Models Produce Relevant Content"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "Generative AI can produce human-like original content—poetry, prose, computer code—yet no wizardry is involved. Its results come from mathematical techniques refined through decades of research in statistics, data science, machine learning, and computer science. This lesson walks through a single realistic example to show exactly how the process works, from your first typed word to the model's response."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Worked-example wrapper covering all six concepts"
+        }
+      ],
+      "type": "heading",
+      "level": 2,
+      "text": "Worked Example: Writing an Email Subject Line"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "prompt-and-completion, generative-ai-foundations"
+        }
+      ],
+      "type": "paragraph",
+      "text": "Imagine you open a chat interface powered by a large language model and type: \"Write a short, friendly subject line for an email about a team lunch on Friday.\" Follow that single interaction through every layer of the model to see how it generates a reply."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "prompt-and-completion"
+        }
+      ],
+      "type": "heading",
+      "level": 3,
+      "text": "Step 1 — You Supply a Prompt"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "definition",
+      "term": "Prompt",
+      "definition": "A question, command, or casual comment given to a language model to start a response."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "definition",
+      "term": "Completion",
+      "definition": "The continuation or response that a language model generates from a prompt."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "example",
+      "title": "The prompt and its completion",
+      "text": "Prompt: \"Write a short, friendly subject line for an email about a team lunch on Friday.\"\n\nCompletion: \"Lunch is on us — see you Friday! 🍕\"\n\nLike a very powerful predictive-text feature on a phone, the model started with your prompt and produced a sequence of token predictions that formed a semantically correct completion."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "diagram",
+      "asset_id": "prompt-completion-flow",
+      "title": "From Prompt to Completion",
+      "alt": "Arrow diagram showing: User Prompt feeds into Language Model, which outputs Completion.",
+      "nodes": [
+        {
+          "id": "prompt",
+          "label": "User Prompt"
+        },
+        {
+          "id": "lm",
+          "label": "Language Model (LLM / SLM)"
+        },
+        {
+          "id": "completion",
+          "label": "Completion"
+        }
+      ],
+      "edges": [
+        {
+          "source": "prompt",
+          "target": "lm",
+          "label": "input"
+        },
+        {
+          "source": "lm",
+          "target": "completion",
+          "label": "generates"
+        }
+      ]
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "language-model-sizes, language-relationships"
+        }
+      ],
+      "type": "heading",
+      "level": 3,
+      "text": "Step 2 — The Model Has Learned Language Relationships"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "At the core of the system sits a large language model (LLM)—or its more compact relative, a small language model (SLM). Both encapsulate two kinds of relationship across a large vocabulary of tokens (words, parts of words, punctuation)."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "comparison_table",
+      "caption": "Two types of relationship stored in a language model",
+      "columns": [
+        "Relationship type",
+        "What it captures",
+        "Example"
+      ],
+      "rows": [
+        [
+          "Linguistic",
+          "How language units combine in meaningful structures",
+          "\"friendly\" is an adjective that modifies a noun such as \"subject line\""
+        ],
+        [
+          "Semantic",
+          "Connections in meaning between concepts",
+          "\"lunch\", \"Friday\", and \"team\" cluster together as workplace social events"
+        ]
+      ]
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "next-token-probability, human-prediction-clues"
+        }
+      ],
+      "type": "heading",
+      "level": 3,
+      "text": "Step 3 — Predicting Each Token, One at a Time"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "paragraph",
+      "text": "After receiving the prompt, the decoder block of the transformer iteratively predicts the next most probable token. It considers only the tokens that have appeared so far, assigns attention weights, and picks the best continuation—then repeats until the response is complete."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            },
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "example",
+      "title": "Token-by-token prediction in the subject line",
+      "text": "Sequence so far: \"Lunch is on us —\"\n\nThe model evaluates all tokens produced so far. The word \"Lunch\" carries strong semantic weight (food, social event), and \"us\" signals a group. Attention weights make \"see\" a far more probable next token than, say, \"invoice\" or \"cancelled\". After predicting \"see\", the sequence becomes \"Lunch is on us — see\", and the process repeats to predict \"you\", then \"Friday\", and so on.\n\nThis mirrors how a person predicts words: drawing from a large vocabulary, applying known linguistic structures (verb after \"see\"), and using semantic concepts (Friday = end-of-week social)."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "human-prediction-clues, next-token-probability"
+        }
+      ],
+      "type": "heading",
+      "level": 3,
+      "text": "Step 4 — Why \"bark\" and Why \"see\": Human Clues Mirror Model Clues"
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            },
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Attention and embeddings",
+              "line_start": 89,
+              "line_end": 114,
+              "page": null,
+              "excerpt_hash": "a0c89baf10a4c86bfe93ecaa2ca7b5b45cbd97a0e065855fd02a6ab23233026c"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "example",
+      "title": "The dog-bark analogy",
+      "text": "Consider: \"I heard a dog ...\"\n\nYou can predict \"bark\" because:\n• You have a large vocabulary to draw from.\n• You know linguistic structure: a subject (dog) needs a verb.\n• You apply semantic concepts: hearing involves sound; dogs make a specific sound called a bark.\n\nThe language model does the same thing using embedded vectors. In the phrase \"I heard a dog bark\", the attention layer assigns higher weights to \"heard\" and \"dog\" than to \"I\" or \"a\", because those tokens are the strongest predictors of what follows. The result: \"bark\" receives a higher probability than \"skateboard\" or \"car\"."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "callout",
+      "kind": "note",
+      "title": "LLM vs SLM — same mechanism, different scale",
+      "text": "A large language model (LLM) represents relationships across a large vocabulary. A small language model (SLM) is a more compact relative that uses the same prediction mechanism with a smaller footprint. Both produce completions from prompts in the same way."
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "steps",
+      "title": "End-to-end: How the email subject line was generated",
+      "items": [
+        "You typed a prompt — a command asking for a friendly email subject line.",
+        "The LLM looked up its stored linguistic and semantic relationships for every token in the prompt.",
+        "The decoder predicted the first output token by assigning probabilities based on which prompt tokens were most influential.",
+        "The predicted token was appended to the sequence, and the model predicted the next token — repeating until the response was complete.",
+        "The finished token sequence was returned to you as the completion: \"Lunch is on us — see you Friday! 🍕\""
+      ]
+    },
+    {
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Introduction",
+              "line_start": 3,
+              "line_end": 26,
+              "page": null,
+              "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+            },
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "type": "summary",
+      "title": "Summary",
+      "points": [
+        "Generative AI produces human-like original content using mathematical techniques from statistics, data science, and machine learning — not magic.",
+        "Large language models (LLMs) and small language models (SLMs) store linguistic and semantic relationships across a large vocabulary of tokens.",
+        "Linguistic relationships capture how language units combine into meaningful structures; semantic relationships capture connections in meaning.",
+        "A prompt is the input you give to a language model; a completion is the response it generates — like a powerful predictive-text feature.",
+        "Next-token prediction assigns probabilities to candidate tokens based on which earlier tokens are most influential, repeating until the response is finished.",
+        "People predict words using a large vocabulary, known linguistic structures, and semantic concepts — the same three capabilities a language model encapsulates."
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "prompt-completion-flow",
+      "path": "assets/b-prompt-completion-flow.svg",
+      "media_type": "image/svg+xml",
+      "sha256": "a5f2c95ca69f82f6cdd4fbdc46d82bca256d9800d6a3f25805c1e86db09d1167",
+      "width": 960,
+      "height": 476,
+      "alt": "Arrow diagram showing: User Prompt feeds into Language Model, which outputs Completion.",
+      "provenance": [
+        {
+          "kind": "source_grounded",
+          "source_refs": [
+            {
+              "source_file": "2. Introduction to generative AI and agents.md",
+              "heading": "Predicting completions from prompts",
+              "line_start": 115,
+              "line_end": 126,
+              "page": null,
+              "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "source_page": null
+    }
+  ],
+  "review": {
+    "passed": true,
+    "reviewer": "generator-self-review",
+    "issues": []
+  },
+  "brief_hash": "64c74fbf3679afaaac1b9821b888dfb92fdba525bbb7973a961966c0f3bbca7e"
+}

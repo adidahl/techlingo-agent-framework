@@ -1,0 +1,1035 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://techlingo.example/schemas/materials-v1.schema.json",
+  "title": "TechLingo materials-v1 contract",
+  "description": "Validates either a materials-v1 manifest or a typed lesson alternative.",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "materials-v1",
+          "default": "materials-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "course_import_key": {
+          "title": "Course Import Key",
+          "type": "string"
+        },
+        "material_bundle_version": {
+          "minimum": 1,
+          "title": "Material Bundle Version",
+          "type": "integer"
+        },
+        "locale": {
+          "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
+          "title": "Locale",
+          "type": "string"
+        },
+        "theme_version": {
+          "pattern": "^[a-z0-9][a-z0-9-]*-v[0-9]+$",
+          "title": "Theme Version",
+          "type": "string"
+        },
+        "curriculum_contract_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Curriculum Contract Hash",
+          "type": "string"
+        },
+        "content_address": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Address",
+          "type": "string"
+        },
+        "lessons": {
+          "items": {
+            "$ref": "#/$defs/BundleLesson"
+          },
+          "minItems": 1,
+          "title": "Lessons",
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "$ref": "#/$defs/ManifestFile"
+          },
+          "minItems": 1,
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "course_import_key",
+        "material_bundle_version",
+        "locale",
+        "theme_version",
+        "curriculum_contract_hash",
+        "content_address",
+        "lessons",
+        "files"
+      ],
+      "title": "MaterialBundle",
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "materials-v1",
+          "default": "materials-v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "variant": {
+          "enum": [
+            "a",
+            "b",
+            "c"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "style": {
+          "enum": [
+            "concise_visual",
+            "worked_examples",
+            "deeper_explanation"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "estimated_duration_minutes": {
+          "maximum": 8,
+          "minimum": 2,
+          "title": "Estimated Duration Minutes",
+          "type": "integer"
+        },
+        "concept_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Concept Ids",
+          "type": "array"
+        },
+        "blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "callout": "#/$defs/CalloutBlock",
+                "comparison_table": "#/$defs/ComparisonTableBlock",
+                "definition": "#/$defs/DefinitionBlock",
+                "diagram": "#/$defs/DiagramBlock",
+                "example": "#/$defs/ExampleBlock",
+                "heading": "#/$defs/HeadingBlock",
+                "image": "#/$defs/ImageBlock",
+                "paragraph": "#/$defs/ParagraphBlock",
+                "steps": "#/$defs/StepsBlock",
+                "summary": "#/$defs/SummaryBlock"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HeadingBlock"
+              },
+              {
+                "$ref": "#/$defs/ParagraphBlock"
+              },
+              {
+                "$ref": "#/$defs/DefinitionBlock"
+              },
+              {
+                "$ref": "#/$defs/ExampleBlock"
+              },
+              {
+                "$ref": "#/$defs/CalloutBlock"
+              },
+              {
+                "$ref": "#/$defs/StepsBlock"
+              },
+              {
+                "$ref": "#/$defs/ComparisonTableBlock"
+              },
+              {
+                "$ref": "#/$defs/DiagramBlock"
+              },
+              {
+                "$ref": "#/$defs/ImageBlock"
+              },
+              {
+                "$ref": "#/$defs/SummaryBlock"
+              }
+            ]
+          },
+          "minItems": 3,
+          "title": "Blocks",
+          "type": "array"
+        },
+        "assets": {
+          "items": {
+            "$ref": "#/$defs/MaterialAsset"
+          },
+          "title": "Assets",
+          "type": "array"
+        },
+        "review": {
+          "$ref": "#/$defs/Review"
+        },
+        "brief_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Brief Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "variant",
+        "style",
+        "title",
+        "estimated_duration_minutes",
+        "concept_ids",
+        "blocks",
+        "review",
+        "brief_hash"
+      ],
+      "title": "MaterialVariant",
+      "type": "object"
+    }
+  ],
+  "$defs": {
+    "BundleAlternative": {
+      "additionalProperties": false,
+      "properties": {
+        "variant": {
+          "enum": [
+            "a",
+            "b",
+            "c"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "material_path": {
+          "title": "Material Path",
+          "type": "string"
+        },
+        "preview_path": {
+          "title": "Preview Path",
+          "type": "string"
+        },
+        "estimated_duration_minutes": {
+          "maximum": 8,
+          "minimum": 2,
+          "title": "Estimated Duration Minutes",
+          "type": "integer"
+        },
+        "concept_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Concept Ids",
+          "type": "array"
+        },
+        "assets": {
+          "items": {
+            "$ref": "#/$defs/MaterialAsset"
+          },
+          "title": "Assets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "variant",
+        "material_path",
+        "preview_path",
+        "estimated_duration_minutes",
+        "concept_ids",
+        "assets"
+      ],
+      "title": "BundleAlternative",
+      "type": "object"
+    },
+    "BundleLesson": {
+      "additionalProperties": false,
+      "properties": {
+        "base_lesson_import_key": {
+          "title": "Base Lesson Import Key",
+          "type": "string"
+        },
+        "level_1_unit_import_key": {
+          "title": "Level 1 Unit Import Key",
+          "type": "string"
+        },
+        "module_import_key": {
+          "title": "Module Import Key",
+          "type": "string"
+        },
+        "importance_score": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Importance Score",
+          "type": "integer"
+        },
+        "selection_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Selection Reasons",
+          "type": "array"
+        },
+        "alternatives": {
+          "items": {
+            "$ref": "#/$defs/BundleAlternative"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Alternatives",
+          "type": "array"
+        }
+      },
+      "required": [
+        "base_lesson_import_key",
+        "level_1_unit_import_key",
+        "module_import_key",
+        "importance_score",
+        "selection_reasons",
+        "alternatives"
+      ],
+      "title": "BundleLesson",
+      "type": "object"
+    },
+    "ManifestFile": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "bytes": {
+          "minimum": 0,
+          "title": "Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "title": "ManifestFile",
+      "type": "object"
+    },
+    "MaterialAsset": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "path": {
+          "pattern": "^assets/[A-Za-z0-9._/-]+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "media_type": {
+          "enum": [
+            "image/svg+xml",
+            "image/webp"
+          ],
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "alt": {
+          "minLength": 1,
+          "title": "Alt",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "source_page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Page"
+        }
+      },
+      "required": [
+        "asset_id",
+        "path",
+        "media_type",
+        "sha256",
+        "width",
+        "height",
+        "alt",
+        "provenance"
+      ],
+      "title": "MaterialAsset",
+      "type": "object"
+    },
+    "ProvenanceEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "source_grounded",
+            "curriculum_derived",
+            "flashcard_derived",
+            "ai_supplemented",
+            "human_edited"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceReference"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ProvenanceEntry",
+      "type": "object"
+    },
+    "SourceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "source_file": {
+          "title": "Source File",
+          "type": "string"
+        },
+        "heading": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heading"
+        },
+        "line_start": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line Start"
+        },
+        "line_end": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line End"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "excerpt_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt Hash"
+        }
+      },
+      "required": [
+        "source_file"
+      ],
+      "title": "SourceReference",
+      "type": "object"
+    },
+    "CalloutBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "callout",
+          "title": "Type",
+          "type": "string"
+        },
+        "kind": {
+          "default": "note",
+          "enum": [
+            "note",
+            "tip",
+            "warning",
+            "remember"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "title",
+        "text"
+      ],
+      "title": "CalloutBlock",
+      "type": "object"
+    },
+    "ComparisonTableBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "comparison_table",
+          "title": "Type",
+          "type": "string"
+        },
+        "caption": {
+          "minLength": 1,
+          "title": "Caption",
+          "type": "string"
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "caption",
+        "columns",
+        "rows"
+      ],
+      "title": "ComparisonTableBlock",
+      "type": "object"
+    },
+    "DefinitionBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "definition",
+          "title": "Type",
+          "type": "string"
+        },
+        "term": {
+          "minLength": 1,
+          "title": "Term",
+          "type": "string"
+        },
+        "definition": {
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "term",
+        "definition"
+      ],
+      "title": "DefinitionBlock",
+      "type": "object"
+    },
+    "DiagramBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "diagram",
+          "title": "Type",
+          "type": "string"
+        },
+        "asset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "alt": {
+          "minLength": 1,
+          "title": "Alt",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/DiagramNode"
+          },
+          "minItems": 2,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/DiagramEdge"
+          },
+          "minItems": 1,
+          "title": "Edges",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "asset_id",
+        "title",
+        "alt",
+        "nodes",
+        "edges"
+      ],
+      "title": "DiagramBlock",
+      "type": "object"
+    },
+    "DiagramEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "source",
+        "target"
+      ],
+      "title": "DiagramEdge",
+      "type": "object"
+    },
+    "DiagramNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "DiagramNode",
+      "type": "object"
+    },
+    "ExampleBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "example",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "title",
+        "text"
+      ],
+      "title": "ExampleBlock",
+      "type": "object"
+    },
+    "HeadingBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "heading",
+          "title": "Type",
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            2,
+            3,
+            4
+          ],
+          "title": "Level",
+          "type": "integer"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "level",
+        "text"
+      ],
+      "title": "HeadingBlock",
+      "type": "object"
+    },
+    "ImageBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "image",
+          "title": "Type",
+          "type": "string"
+        },
+        "asset_id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "alt": {
+          "minLength": 1,
+          "title": "Alt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "asset_id",
+        "alt"
+      ],
+      "title": "ImageBlock",
+      "type": "object"
+    },
+    "ParagraphBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "paragraph",
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "text"
+      ],
+      "title": "ParagraphBlock",
+      "type": "object"
+    },
+    "Review": {
+      "additionalProperties": false,
+      "properties": {
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "reviewer": {
+          "enum": [
+            "generator-self-review",
+            "pipeline-validator",
+            "human"
+          ],
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "passed",
+        "reviewer"
+      ],
+      "title": "Review",
+      "type": "object"
+    },
+    "StepsBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "steps",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "title",
+        "items"
+      ],
+      "title": "StepsBlock",
+      "type": "object"
+    },
+    "SummaryBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceEntry"
+          },
+          "minItems": 1,
+          "title": "Provenance",
+          "type": "array"
+        },
+        "type": {
+          "const": "summary",
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "default": "Summary",
+          "title": "Title",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "type",
+        "points"
+      ],
+      "title": "SummaryBlock",
+      "type": "object"
+    }
+  }
+}
