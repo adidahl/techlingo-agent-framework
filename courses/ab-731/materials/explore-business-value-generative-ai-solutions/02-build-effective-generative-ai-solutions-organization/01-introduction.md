@@ -1,0 +1,5 @@
+# Introduction
+
+Generative AI is transforming how organizations work, innovate, and deliver value. From automating routine tasks to enabling new forms of creativity and decision-making, generative AI offers powerful opportunities for business leaders. However, successful adoption requires more than just understanding the technology—it demands a strategic approach to prompts, data, security, and integration with broader AI practices.
+In this module, explore the essential considerations for building reliable, responsible, and effective generative AI solutions. You learn how prompt engineering shapes AI outputs, why grounding and retrieval-augmented generation (RAG) are critical for accuracy and trust, and how data quality and security underpin responsible AI practices. You discover when machine learning adds value beyond generative AI and how its lifecycle impacts business decisions.
+Whether you’re evaluating AI for your organization or guiding teams through adoption, this module helps you make informed decisions, reduce risk, and unlock the full potential of generative AI.

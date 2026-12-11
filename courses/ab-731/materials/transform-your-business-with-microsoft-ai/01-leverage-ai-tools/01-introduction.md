@@ -1,0 +1,13 @@
+# Introduction
+
+In this module, explore how to build a successful AI strategy that drives real business outcomes. AI is no longer a futuristic concept—it’s a present-day imperative. Organizations across industries are using AI to optimize operations, enhance customer experiences, and unlock new growth opportunities. However, realizing the full potential of AI requires more than just access to cutting-edge technology. It demands a strategic foundation built on five essential drivers of AI readiness:
+  1. Business Strategy
+  2. Technology and Data Strategy
+  3. AI Strategy and Experience
+  4. Organization and Culture
+  5. AI Governance
+
+
+![Diagram of the five drivers of AI readiness.](./images/01-readiness-drivers-ce98dd5bb0bb.png)
+These drivers form a practical framework for assessing where your organization stands today and what steps are needed to move forward. Throughout this module, we explore each driver, drawing on insights from Microsoft’s AI Strategy Roadmap. You learn how to align AI with your business goals, build scalable infrastructure, foster adoption, and ensure responsible use.
+Let’s begin by exploring how to align AI with your business strategy.
