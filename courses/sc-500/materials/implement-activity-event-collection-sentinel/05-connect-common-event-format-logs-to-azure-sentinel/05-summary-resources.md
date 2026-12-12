@@ -1,0 +1,12 @@
+# Summary and resources
+
+You learned how to send Common Event Format (CEF) log data to the Microsoft Sentinel workspace using the provided data connector.
+You should now be able to:
+  * Explain the CEF Connector deployment options in Microsoft Sentinel
+  * Run the deployment script for the CEF connector
+
+
+## Learn more
+You can learn more by reviewing the following.
+[Become a Microsoft Sentinel Ninja](https://techcommunity.microsoft.com/t5/microsoft-sentinel-blog/become-a-microsoft-sentinel-ninja-the-complete-level-400/ba-p/1246310)
+[Microsoft Tech Community Security Webinars](https://techcommunity.microsoft.com/t5/microsoft-security-and/security-community-webinars/ba-p/927888)

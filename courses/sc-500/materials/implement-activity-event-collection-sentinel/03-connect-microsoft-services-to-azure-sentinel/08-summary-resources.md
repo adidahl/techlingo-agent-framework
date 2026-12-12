@@ -1,0 +1,15 @@
+# Summary and resources
+
+You learned how to connect Microsoft 365 and Azure services to the Microsoft Sentinel workspace using the provided data connectors.
+You should now be able to:
+  * Connect Microsoft services connectors
+  * Explain how connectors autocreate incidents in Microsoft Sentinel
+
+
+## Learn more
+You can learn more by reviewing the following.
+  * [Microsoft Sentinel data connectors](https://learn.microsoft.com/en-us/azure/sentinel/connect-data-sources)
+  * [Microsoft 365 connector for Microsoft Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/data-connectors/microsoft-365)
+  * [Connect Microsoft Entra data to Microsoft Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/connect-azure-active-directory)
+  * [Become a Microsoft Sentinel Ninja](https://techcommunity.microsoft.com/blog/microsoftsentinelblog/become-a-microsoft-sentinel-ninja-the-complete-level-400-training/1246310)
+  * [Microsoft Tech Community Security Webinars](https://techcommunity.microsoft.com/t5/microsoft-security-and/security-community-webinars/ba-p/927888)
