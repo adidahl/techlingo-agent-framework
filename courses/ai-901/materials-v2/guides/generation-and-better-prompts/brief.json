@@ -1,0 +1,251 @@
+{
+  "schema_version": "guide-brief-v2",
+  "course_import_key": "ai-901",
+  "module_import_key": "2-introduction-to-generative-ai-and-agents",
+  "base_lesson_import_key": "generation-and-better-prompts",
+  "guide_key": "generation-and-better-prompts-guide",
+  "covered_unit_import_keys": [
+    "generation-and-better-prompts-l1",
+    "generation-and-better-prompts-l2",
+    "generation-and-better-prompts-l3"
+  ],
+  "title": "Generation and Better Prompts",
+  "objective": "Choose and explain context and prompt techniques that help a language model generate an appropriate response.",
+  "required_concept_ids": [
+    "masked-decoder-training",
+    "autoregressive-generation",
+    "system-vs-user-prompts",
+    "conversation-history",
+    "retrieval-augmented-generation",
+    "effective-prompt-design"
+  ],
+  "concepts": [
+    {
+      "id": "masked-decoder-training",
+      "label": "Masked decoder training",
+      "summary": "Masked attention is a training technique that hides tokens after the current prediction point, so the decoder uses only preceding tokens. Because the correct next token is known during training, the model compares its prediction with the actual token and adjusts learned weights in later training iterations to reduce prediction error.",
+      "depth": "mechanism",
+      "prerequisites": [],
+      "confusable_with": [
+        "autoregressive-generation",
+        "attention-and-context"
+      ],
+      "source": {
+        "file": "2. Introduction to generative AI and agents.md"
+      }
+    },
+    {
+      "id": "autoregressive-generation",
+      "label": "Repeated token generation",
+      "summary": "During new generation, attention calculates possible representations and the feed-forward network helps select the most probable next token; for “When my dog was a ...,” “puppy” is more likely than “cat” or “skateboard.” The selected token is appended to the sequence, and this autoregressive process—generating one token from earlier tokens—repeats until the decoder predicts that the sequence has ended.",
+      "depth": "mechanism",
+      "prerequisites": [],
+      "confusable_with": [
+        "masked-decoder-training",
+        "prompt-and-completion"
+      ],
+      "source": {
+        "file": "2. Introduction to generative AI and agents.md"
+      }
+    },
+    {
+      "id": "system-vs-user-prompts",
+      "label": "System and user prompts",
+      "summary": "A system prompt sets model behavior, response tone, and prompt constraints, such as telling an assistant to be cheerful and friendly; an application usually sets it. A user prompt gives the immediate question or instruction, such as asking for a professional six-bullet executive summary, and may come from a human or an application while remaining subject to the system prompt.",
+      "depth": "mechanism",
+      "prerequisites": [],
+      "confusable_with": [
+        "conversation-history",
+        "effective-prompt-design"
+      ],
+      "source": {
+        "file": "2. Introduction to generative AI and agents.md"
+      }
+    },
+    {
+      "id": "conversation-history",
+      "label": "Conversation history",
+      "summary": "Conversation history is the collection or summary of earlier prompts and responses that a generative AI application includes in later prompts to preserve ongoing context. For example, earlier discussion of AI adoption helps the model interpret a follow-up question about common privacy risks.",
+      "depth": "decision",
+      "prerequisites": [],
+      "confusable_with": [
+        "retrieval-augmented-generation",
+        "system-vs-user-prompts"
+      ],
+      "source": {
+        "file": "2. Introduction to generative AI and agents.md"
+      }
+    },
+    {
+      "id": "retrieval-augmented-generation",
+      "label": "Retrieval augmented generation",
+      "summary": "Retrieval augmented generation, or RAG, retrieves relevant information from sources such as documents or emails and performs prompt augmentation by adding that information to the user's request. An expenses assistant can retrieve travel-policy sections to produce a grounded response—one based on supplied evidence—instead of a generic answer about claim limits.",
+      "depth": "decision",
+      "prerequisites": [],
+      "confusable_with": [
+        "conversation-history",
+        "effective-prompt-design"
+      ],
+      "source": {
+        "file": "2. Introduction to generative AI and agents.md"
+      }
+    },
+    {
+      "id": "effective-prompt-design",
+      "label": "Effective prompt design",
+      "summary": "Response quality depends on both the language model and the submitted prompt. A well-designed prompt reduces ambiguity by using clear instructions, adding topic, audience, or format context, providing a representative example, and requesting an explicit structure such as bullet points, a table, or a numbered list.",
+      "depth": "decision",
+      "prerequisites": [],
+      "confusable_with": [
+        "system-vs-user-prompts",
+        "retrieval-augmented-generation"
+      ],
+      "source": {
+        "file": "2. Introduction to generative AI and agents.md"
+      }
+    }
+  ],
+  "graph_relationships": [
+    {
+      "concept_id": "masked-decoder-training",
+      "prerequisites": [],
+      "confusable_with": [
+        "autoregressive-generation",
+        "attention-and-context"
+      ]
+    },
+    {
+      "concept_id": "autoregressive-generation",
+      "prerequisites": [],
+      "confusable_with": [
+        "masked-decoder-training",
+        "prompt-and-completion"
+      ]
+    },
+    {
+      "concept_id": "system-vs-user-prompts",
+      "prerequisites": [],
+      "confusable_with": [
+        "conversation-history",
+        "effective-prompt-design"
+      ]
+    },
+    {
+      "concept_id": "conversation-history",
+      "prerequisites": [],
+      "confusable_with": [
+        "retrieval-augmented-generation",
+        "system-vs-user-prompts"
+      ]
+    },
+    {
+      "concept_id": "retrieval-augmented-generation",
+      "prerequisites": [],
+      "confusable_with": [
+        "conversation-history",
+        "effective-prompt-design"
+      ]
+    },
+    {
+      "concept_id": "effective-prompt-design",
+      "prerequisites": [],
+      "confusable_with": [
+        "system-vs-user-prompts",
+        "retrieval-augmented-generation"
+      ]
+    }
+  ],
+  "curriculum_summaries": [
+    {
+      "concept_id": "masked-decoder-training",
+      "summary": "Masked attention is a training technique that hides tokens after the current prediction point, so the decoder uses only preceding tokens. Because the correct next token is known during training, the model compares its prediction with the actual token and adjusts learned weights in later training iterations to reduce prediction error."
+    },
+    {
+      "concept_id": "autoregressive-generation",
+      "summary": "During new generation, attention calculates possible representations and the feed-forward network helps select the most probable next token; for “When my dog was a ...,” “puppy” is more likely than “cat” or “skateboard.” The selected token is appended to the sequence, and this autoregressive process—generating one token from earlier tokens—repeats until the decoder predicts that the sequence has ended."
+    },
+    {
+      "concept_id": "system-vs-user-prompts",
+      "summary": "A system prompt sets model behavior, response tone, and prompt constraints, such as telling an assistant to be cheerful and friendly; an application usually sets it. A user prompt gives the immediate question or instruction, such as asking for a professional six-bullet executive summary, and may come from a human or an application while remaining subject to the system prompt."
+    },
+    {
+      "concept_id": "conversation-history",
+      "summary": "Conversation history is the collection or summary of earlier prompts and responses that a generative AI application includes in later prompts to preserve ongoing context. For example, earlier discussion of AI adoption helps the model interpret a follow-up question about common privacy risks."
+    },
+    {
+      "concept_id": "retrieval-augmented-generation",
+      "summary": "Retrieval augmented generation, or RAG, retrieves relevant information from sources such as documents or emails and performs prompt augmentation by adding that information to the user's request. An expenses assistant can retrieve travel-policy sections to produce a grounded response—one based on supplied evidence—instead of a generic answer about claim limits."
+    },
+    {
+      "concept_id": "effective-prompt-design",
+      "summary": "Response quality depends on both the language model and the submitted prompt. A well-designed prompt reduces ambiguity by using clear instructions, adding topic, audience, or format context, providing a representative example, and requesting an explicit structure such as bullet points, a table, or a numbered list."
+    }
+  ],
+  "source_excerpts": [
+    {
+      "source_file": "2. Introduction to generative AI and agents.md",
+      "heading": "Introduction",
+      "line_start": 3,
+      "line_end": 26,
+      "page": null,
+      "text": "## Introduction\n\nGenerative AI, and technologies that implement it are increasingly in the public consciousness – even among people who don't work in technology roles or have a background in computer science or machine learning. The futurist and novelist Arthur C. Clarke is quoted as observing that \"any sufficiently advanced technology is indistinguishable from magic\". In the case of generative AI, it does seem to have an almost miraculous ability to produce human-like original content, including poetry, prose, and even computer code.\n\nHowever, there's no wizardry involved in generative AI – just the application of mathematical techniques incrementally discovered and refined over many years of research into statistics, data science, and machine learning. You can gain a high-level understanding of how the magic trick is done by learning the core concepts and principles explored in this module. As you learn more about the generative AI technologies we have today, and how it powers a new generation of AI agents; you can help society imagine new possibilities for AI tomorrow.\n\nAt the core of generative AI, large language models (LLMs) — and their more compact relations, small language models (SLMs) — encapsulate the linguistic and semantic relationships between the words and phrases in a vocabulary. The model can use these relationships to reason over natural language input and generate meaningful and relevant responses.\n\nFundamentally, LLMs are trained to generate completions based on prompts. Think of them as being super-powerful examples of the predictive text feature on many cellphones. A prompt starts a sequence of text predictions that results in a semantically correct completion. The trick is that the model understands the relationships between words and it can identify which words in the sequence so far are most likely to influence the next one; and use that to predict the most probable continuation of the sequence.\n\nFor example, consider the following sentence:\n\nI heard a dog bark loudly at a cat\n\nNow, suppose you only heard the first few words: \"I heard a dog ...\". You know that some of these words are more helpful clues as to what the next word might be than others. You know that \"heard\" and \"dog\" are strong indicators of what comes next, and that helps you narrow down the probabilities. You know that there's a good chance the sentence will continue as \"I heard a dog bark\".\n\nYou're able to guess the next word because:\n\n- You have a large vocabulary of words to draw from.\n- You've learned common linguistic structures, so you know how words relate to one another in meaningful sentences.\n- You have an understanding of semantic concepts associated with words — you know that something you heard must be a sound of some kind, and you know that there are specific sounds that are made by a dog.\n\nSo how do we train a model to have these same abilities?",
+      "excerpt_hash": "a3a452daa4059d2d37981783c6c39f7f53b5c52fc90e5f3ae394df4541438967"
+    },
+    {
+      "source_file": "2. Introduction to generative AI and agents.md",
+      "heading": "Predicting completions from prompts",
+      "line_start": 115,
+      "line_end": 126,
+      "page": null,
+      "text": "## Predicting completions from prompts\n\nNow that we have a set of embeddings that encapsulate the contextual relationship between tokens, we can use the decoder block of a transformer to iteratively predict the next word in a sequence based on a starting prompt.\n\nOnce again, attention is used to consider each token in context; but this time the context to be considered can only include the tokens that precede the token we're trying to predict. The decoder model is trained, using data for which we already have the full sequence, by applying a technique called masked attention; in which the tokens after the current token are ignored. Since we already know the next token during training, the transformer can compare it to the predicted token and adjust the learned weights in later training iterations to reduce the error in the model.\n\nWhen predicting a new completion, for which the next tokens are unknown, the attention layers calculate possible vectors for the next token and the feed-forward network is used to help determine the most probable candidate. The predicted value is then added to the sequence, and the whole process repeats to predict the next token; and so on, until the decoder predicts that the sequence has ended.\n\nFor example, given the sequence \"When my dog was a ...\", the model will evaluate the tokens in the sequence so far, use attention to assign weights, and predict that the next most probable token is \"puppy\" rather than, say, \"cat\" or \"skateboard\".\n\nA prompt is simply the input you give to an LLM to get a response. It might be a question or a command, or just a casual comment to start a conversation. The model responds to a prompt with a completion.",
+      "excerpt_hash": "4ceb04dd6b10c9a56a88451519dbbc1fe9b03943b2dbff9b58d7765c0186b760"
+    },
+    {
+      "source_file": "2. Introduction to generative AI and agents.md",
+      "heading": "Types of prompt",
+      "line_start": 127,
+      "line_end": 135,
+      "page": null,
+      "text": "## Types of prompt\n\nThere are two main types of prompts:\n\n- System prompts that set the behavior and tone of the model, and any constraints it should adhere to. For example, \"You're a helpful assistant that responds in a cheerful, friendly manner.\". System prompts determine constraints and styles for the model's responses.\n- User prompts that elicit a response to a specific question or instruction. For example, \"Summarize the key considerations for adopting generative AI described in GenAI_Considerations.docx for a corporate executive. Format the summary as no more than six bullet points with a professional tone.\".\n\nUsually, the system prompt is set by the application that uses the model. User prompts can be entered by a human user in a chat application; or in some cases generated by the application on the user’s behalf. The model responds to user prompts while obeying the overall guidance in the system prompt.",
+      "excerpt_hash": "bfe55fcd2de0a960ee5f98c699ee72563855ab2697296912fa3575d0ec8acfb3"
+    },
+    {
+      "source_file": "2. Introduction to generative AI and agents.md",
+      "heading": "Retrieval augmented generation (RAG)",
+      "line_start": 153,
+      "line_end": 158,
+      "page": null,
+      "text": "## Retrieval augmented generation (RAG)\n\nTo add even more context, generative AI applications can use a technique called retrieval augmented generation (RAG). This approach involves retrieving information, like documents or emails, and using it to augment the prompt with relevant data. The response generated by the model is then grounded in the information that was provided.\n\nFor example, suppose you submit a prompt like \"What's the maximum I can claim for travel expenses on a business trip?\". With no other information, a model will respond with a generic answer — probably telling you to consult your organization's expenses policy documentation. A better solution would be to build an expenses assistant app that initially queries the organization's expenses policy documentation, retrieving sections related to \"travel expenses\"; and then includes the retrieved information in the prompt that is sent to the model, along with your original question. Now the model can use the expenses policy information in the prompt to provide context, and respond with a more relevant answer.",
+      "excerpt_hash": "9d6be1dfc061b01f1829e378b40c85ed82bdb57cd75c0a88a2dd402bd9bf6727"
+    }
+  ],
+  "source_images": [],
+  "target_duration_minutes": 6,
+  "suggested_block_types": [
+    "definition",
+    "example",
+    "summary",
+    "comparison",
+    "uml",
+    "interactive_3d",
+    "manim_clip"
+  ],
+  "expected_asset_kinds": [
+    "poster",
+    "video",
+    "captions"
+  ],
+  "selection_reasons": [
+    "6/6 concepts explain a mechanism or decision.",
+    "Deterministic learning-need score is 67/100.",
+    "Several concepts are easy to confuse and benefit from a visual comparison."
+  ],
+  "terminology_rule": "Preserve official vendor terminology, including Azure and Microsoft Foundry.",
+  "content_rules": [
+    "Build a mental model for a curious beginner before practice.",
+    "Do not reproduce, paraphrase, or answer quiz questions.",
+    "Interactive blocks must retain a complete static fallback.",
+    "Use only typed blocks; never emit executable code."
+  ],
+  "brief_hash": "4eaa4b3bfaea3961517e947addd91198faa9e6ffb28e1e7682ebd19cd4402f35"
+}

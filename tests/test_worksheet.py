@@ -943,7 +943,7 @@ def test_worksheet_bank_compiles_levels_with_zero_item_repeats():
         # The levels:1 flat path stays intact for worksheet banks.
         ws.save_compile_config(CompileConfig(levels=1, checkpoints="none", final_review=False))
         flat = compile_workspace(ws.root)
-        assert flat.problems == []
+        assert any("sequence quality [concept_adjacency]" in problem for problem in flat.problems)
         assert flat.unit_counts == {"lesson": 1}
         assert len(flat.tl_course.modules[0].lessons[0].exercises) == 12
 

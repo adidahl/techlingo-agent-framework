@@ -1,0 +1,487 @@
+{
+  "schema_version": "guide-draft-v2",
+  "variant": "c",
+  "guide_key": "generation-and-better-prompts-guide",
+  "title": "Generation and Better Prompts",
+  "objective": "Choose and explain context and prompt techniques that help a language model generate an appropriate response.",
+  "estimated_duration_minutes": 6,
+  "concept_ids": [
+    "masked-decoder-training",
+    "autoregressive-generation",
+    "system-vs-user-prompts",
+    "conversation-history",
+    "retrieval-augmented-generation",
+    "effective-prompt-design"
+  ],
+  "blocks": [
+    {
+      "block_id": "mental-model",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ],
+      "pinned": false,
+      "type": "heading",
+      "level": 2,
+      "text": "Why does the prompt change the answer?"
+    },
+    {
+      "block_id": "objective",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ],
+      "pinned": false,
+      "type": "paragraph",
+      "text": "Choose and explain context and prompt techniques that help a language model generate an appropriate response."
+    },
+    {
+      "block_id": "response-token-story",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ],
+      "pinned": false,
+      "type": "example",
+      "title": "A response is built one token at a time",
+      "text": "Masked attention is a training technique that hides tokens after the current prediction point, so the decoder uses only preceding tokens. Because the correct next token is known during training, the model compares its prediction with the actual token and adjusts learned weights in later training iterations to reduce prediction error. During new generation, attention calculates possible representations and the feed-forward network helps select the most probable next token; for “When my dog was a ...,” “puppy” is more likely than “cat” or “skateboard.” The selected token is appended to the sequence, and this autoregressive process—generating one token from earlier tokens—repeats until the decoder predicts that the sequence has ended."
+    },
+    {
+      "block_id": "context-layers",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ],
+      "pinned": false,
+      "type": "comparison",
+      "caption": "Three layers can shape the same request",
+      "columns": [
+        "Context layer",
+        "What it contributes"
+      ],
+      "rows": [
+        [
+          "System and user prompts",
+          "A system prompt sets model behavior, response tone, and prompt constraints, such as telling an assistant to be cheerful and friendly; an application usually sets it. A user prompt gives the immediate question or instruction, such as asking for a professional six-bullet executive summary, and may come from a human or an application while remaining subject to the system prompt."
+        ],
+        [
+          "Conversation history",
+          "Conversation history is the collection or summary of earlier prompts and responses that a generative AI application includes in later prompts to preserve ongoing context. For example, earlier discussion of AI adoption helps the model interpret a follow-up question about common privacy risks."
+        ],
+        [
+          "Retrieval augmented generation",
+          "Retrieval augmented generation, or RAG, retrieves relevant information from sources such as documents or emails and performs prompt augmentation by adding that information to the user's request. An expenses assistant can retrieve travel-policy sections to produce a grounded response—one based on supplied evidence—instead of a generic answer about claim limits."
+        ]
+      ]
+    },
+    {
+      "block_id": "clearer-prompt",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ],
+      "pinned": false,
+      "type": "steps",
+      "title": "Make the request easier to answer",
+      "items": [
+        "Name the outcome clearly: Response quality depends on both the language model and the submitted prompt. A well-designed prompt reduces ambiguity by using clear instructions, adding topic, audience, or format context, providing a representative example, and requesting an explicit structure such as bullet points, a table, or a numbered list.",
+        "Set the operating guidance: A system prompt sets model behavior, response tone, and prompt constraints, such as telling an assistant to be cheerful and friendly; an application usually sets it. A user prompt gives the immediate question or instruction, such as asking for a professional six-bullet executive summary, and may come from a human or an application while remaining subject to the system prompt.",
+        "Add current evidence when it matters: Retrieval augmented generation, or RAG, retrieves relevant information from sources such as documents or emails and performs prompt augmentation by adding that information to the user's request. An expenses assistant can retrieve travel-policy sections to produce a grounded response—one based on supplied evidence—instead of a generic answer about claim limits."
+      ]
+    },
+    {
+      "block_id": "spatial-model",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ],
+      "pinned": false,
+      "type": "interactive_3d",
+      "scene_id": "concept-space",
+      "preset": "custom_primitives",
+      "title": "From instructions to a useful response",
+      "alt": "Interactive model showing how the lesson concepts influence one another.",
+      "long_description": "The model shows the inputs, transformations, and output described in this lesson. Select a labeled object, move the camera, or follow the guided steps.",
+      "objects": [
+        {
+          "id": "system",
+          "primitive": "plane",
+          "label": "System and user prompts",
+          "position": [
+            -2.8,
+            1.5,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "color_role": "secondary"
+        },
+        {
+          "id": "history",
+          "primitive": "plane",
+          "label": "Conversation history",
+          "position": [
+            -2.8,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "color_role": "secondary"
+        },
+        {
+          "id": "retrieval",
+          "primitive": "plane",
+          "label": "Retrieval augmented generation",
+          "position": [
+            -2.8,
+            -1.5,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "color_role": "secondary"
+        },
+        {
+          "id": "prompt",
+          "primitive": "cube",
+          "label": "Effective prompt design",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "color_role": "accent"
+        },
+        {
+          "id": "training",
+          "primitive": "sphere",
+          "label": "Masked decoder training",
+          "position": [
+            2.7,
+            1.1,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "color_role": "muted"
+        },
+        {
+          "id": "generation",
+          "primitive": "sphere",
+          "label": "Repeated token generation",
+          "position": [
+            2.7,
+            -1.1,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "color_role": "primary"
+        }
+      ],
+      "connections": [
+        {
+          "source": "system",
+          "target": "prompt",
+          "label": "sets behavior"
+        },
+        {
+          "source": "history",
+          "target": "prompt",
+          "label": "adds continuity"
+        },
+        {
+          "source": "retrieval",
+          "target": "prompt",
+          "label": "adds evidence"
+        },
+        {
+          "source": "prompt",
+          "target": "generation",
+          "label": "guides"
+        },
+        {
+          "source": "training",
+          "target": "generation",
+          "label": "enables"
+        }
+      ],
+      "camera": {
+        "position": [
+          0.0,
+          1.8,
+          9.5
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "min_distance": 4.0,
+        "max_distance": 16.0
+      },
+      "steps": [
+        {
+          "title": "Bring the context together",
+          "explanation": "System instructions, conversation history, and retrieved evidence can all shape the request.",
+          "highlight_object_ids": [
+            "system",
+            "history",
+            "retrieval"
+          ]
+        },
+        {
+          "title": "Make the request explicit",
+          "explanation": "Response quality depends on both the language model and the submitted prompt. A well-designed prompt reduces ambiguity by using clear instructions, adding topic, audience, or format context, providing a representative example, and requesting an explicit structure such as bullet points, a table, or a numbered list.",
+          "highlight_object_ids": [
+            "prompt"
+          ]
+        },
+        {
+          "title": "Generate the response",
+          "explanation": "During new generation, attention calculates possible representations and the feed-forward network helps select the most probable next token; for “When my dog was a ...,” “puppy” is more likely than “cat” or “skateboard.” The selected token is appended to the sequence, and this autoregressive process—generating one token from earlier tokens—repeats until the decoder predicts that the sequence has ended.",
+          "highlight_object_ids": [
+            "generation"
+          ]
+        }
+      ],
+      "controls": [
+        "orbit",
+        "pinch",
+        "reset",
+        "step"
+      ],
+      "fallback_asset_id": "concept-space-poster"
+    },
+    {
+      "block_id": "animated-sequence",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ],
+      "pinned": false,
+      "type": "manim_clip",
+      "asset_id": "concept-sequence-video",
+      "poster_asset_id": "concept-sequence-poster",
+      "captions_asset_id": "concept-sequence-captions",
+      "template": "concept_sequence",
+      "title": "Watch the mechanism unfold",
+      "alt": "Short animation introducing the lesson concepts in sequence.",
+      "transcript": "Masked decoder training. Masked attention is a training technique that hides tokens after the current prediction point, so the decoder uses only preceding tokens. Because the correct next token is known during training, the model compares its prediction with the actual token and adjusts learned weights in later training iterations to reduce prediction error. Repeated token generation. During new generation, attention calculates possible representations and the feed-forward network helps select the most probable next token; for “When my dog was a ...,” “puppy” is more likely than “cat” or “skateboard.” The selected token is appended to the sequence, and this autoregressive process—generating one token from earlier tokens—repeats until the decoder predicts that the sequence has ended. System and user prompts. A system prompt sets model behavior, response tone, and prompt constraints, such as telling an assistant to be cheerful and friendly; an application usually sets it. A user prompt gives the immediate question or instruction, such as asking for a professional six-bullet executive summary, and may come from a human or an application while remaining subject to the system prompt. Conversation history. Conversation history is the collection or summary of earlier prompts and responses that a generative AI application includes in later prompts to preserve ongoing context. For example, earlier discussion of AI adoption helps the model interpret a follow-up question about common privacy risks.",
+      "duration_seconds": 32,
+      "storyboard": [
+        {
+          "start_seconds": 0.0,
+          "duration_seconds": 8.0,
+          "caption": "Masked attention is a training technique that hides tokens after the current prediction point, so the decoder uses only preceding tokens. Because the correct next token is known during training, the model compares its prediction with the actual token and adjusts learned weights in later training iterations to reduce prediction error.",
+          "visual_action": "introduce",
+          "object_labels": [
+            "Masked decoder training"
+          ]
+        },
+        {
+          "start_seconds": 8.0,
+          "duration_seconds": 8.0,
+          "caption": "During new generation, attention calculates possible representations and the feed-forward network helps select the most probable next token; for “When my dog was a ...,” “puppy” is more likely than “cat” or “skateboard.” The selected token is appended to the sequence, and this autoregressive process—generating one token from earlier tokens—repeats until the decoder predicts that the sequence has ended.",
+          "visual_action": "connect",
+          "object_labels": [
+            "Repeated token generation"
+          ]
+        },
+        {
+          "start_seconds": 16.0,
+          "duration_seconds": 8.0,
+          "caption": "A system prompt sets model behavior, response tone, and prompt constraints, such as telling an assistant to be cheerful and friendly; an application usually sets it. A user prompt gives the immediate question or instruction, such as asking for a professional six-bullet executive summary, and may come from a human or an application while remaining subject to the system prompt.",
+          "visual_action": "connect",
+          "object_labels": [
+            "System and user prompts"
+          ]
+        },
+        {
+          "start_seconds": 24.0,
+          "duration_seconds": 8.0,
+          "caption": "Conversation history is the collection or summary of earlier prompts and responses that a generative AI application includes in later prompts to preserve ongoing context. For example, earlier discussion of AI adoption helps the model interpret a follow-up question about common privacy risks.",
+          "visual_action": "connect",
+          "object_labels": [
+            "Conversation history"
+          ]
+        }
+      ],
+      "fallback_text": "Read the transcript to follow the same concept sequence without animation."
+    },
+    {
+      "block_id": "remember",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ],
+      "pinned": false,
+      "type": "summary",
+      "title": "The whole story, in one view",
+      "points": [
+        "Masked decoder training: Masked attention is a training technique that hides tokens after the current prediction point, so the decoder uses only preceding tokens.",
+        "Repeated token generation: During new generation, attention calculates possible representations and the feed-forward network helps select the most probable next token; for “When my dog was a ...,” “puppy” is more likely than “cat” or “skateboard.” The selected token is appended to the sequence, and this autoregressive process—generating one token from earlier tokens—repeats until the decoder predicts that the sequence has ended.",
+        "System and user prompts: A system prompt sets model behavior, response tone, and prompt constraints, such as telling an assistant to be cheerful and friendly; an application usually sets it.",
+        "Conversation history: Conversation history is the collection or summary of earlier prompts and responses that a generative AI application includes in later prompts to preserve ongoing context.",
+        "Retrieval augmented generation: Retrieval augmented generation, or RAG, retrieves relevant information from sources such as documents or emails and performs prompt augmentation by adding that information to the user's request.",
+        "Effective prompt design: Response quality depends on both the language model and the submitted prompt."
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "concept-space-poster",
+      "kind": "poster",
+      "status": "placeholder",
+      "media_type": null,
+      "local_path": null,
+      "object_key": null,
+      "sha256": null,
+      "bytes": null,
+      "width": null,
+      "height": null,
+      "duration_seconds": null,
+      "alt": "Interactive model showing how the lesson concepts influence one another.",
+      "transcript": null,
+      "poster_asset_id": null,
+      "captions_asset_id": null,
+      "license": null,
+      "required": false,
+      "fallback": "diagram",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ]
+    },
+    {
+      "asset_id": "concept-sequence-video",
+      "kind": "video",
+      "status": "placeholder",
+      "media_type": null,
+      "local_path": null,
+      "object_key": null,
+      "sha256": null,
+      "bytes": null,
+      "width": null,
+      "height": null,
+      "duration_seconds": 32.0,
+      "alt": "Short animation introducing the lesson concepts in sequence.",
+      "transcript": "Masked decoder training. Masked attention is a training technique that hides tokens after the current prediction point, so the decoder uses only preceding tokens. Because the correct next token is known during training, the model compares its prediction with the actual token and adjusts learned weights in later training iterations to reduce prediction error. Repeated token generation. During new generation, attention calculates possible representations and the feed-forward network helps select the most probable next token; for “When my dog was a ...,” “puppy” is more likely than “cat” or “skateboard.” The selected token is appended to the sequence, and this autoregressive process—generating one token from earlier tokens—repeats until the decoder predicts that the sequence has ended. System and user prompts. A system prompt sets model behavior, response tone, and prompt constraints, such as telling an assistant to be cheerful and friendly; an application usually sets it. A user prompt gives the immediate question or instruction, such as asking for a professional six-bullet executive summary, and may come from a human or an application while remaining subject to the system prompt. Conversation history. Conversation history is the collection or summary of earlier prompts and responses that a generative AI application includes in later prompts to preserve ongoing context. For example, earlier discussion of AI adoption helps the model interpret a follow-up question about common privacy risks.",
+      "poster_asset_id": "concept-sequence-poster",
+      "captions_asset_id": "concept-sequence-captions",
+      "license": null,
+      "required": false,
+      "fallback": "text",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ]
+    },
+    {
+      "asset_id": "concept-sequence-poster",
+      "kind": "poster",
+      "status": "placeholder",
+      "media_type": null,
+      "local_path": null,
+      "object_key": null,
+      "sha256": null,
+      "bytes": null,
+      "width": null,
+      "height": null,
+      "duration_seconds": null,
+      "alt": "Poster for Watch the mechanism unfold",
+      "transcript": null,
+      "poster_asset_id": null,
+      "captions_asset_id": null,
+      "license": null,
+      "required": false,
+      "fallback": "diagram",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ]
+    },
+    {
+      "asset_id": "concept-sequence-captions",
+      "kind": "captions",
+      "status": "placeholder",
+      "media_type": null,
+      "local_path": null,
+      "object_key": null,
+      "sha256": null,
+      "bytes": null,
+      "width": null,
+      "height": null,
+      "duration_seconds": null,
+      "alt": "Captions for Watch the mechanism unfold",
+      "transcript": "Masked decoder training. Masked attention is a training technique that hides tokens after the current prediction point, so the decoder uses only preceding tokens. Because the correct next token is known during training, the model compares its prediction with the actual token and adjusts learned weights in later training iterations to reduce prediction error. Repeated token generation. During new generation, attention calculates possible representations and the feed-forward network helps select the most probable next token; for “When my dog was a ...,” “puppy” is more likely than “cat” or “skateboard.” The selected token is appended to the sequence, and this autoregressive process—generating one token from earlier tokens—repeats until the decoder predicts that the sequence has ended. System and user prompts. A system prompt sets model behavior, response tone, and prompt constraints, such as telling an assistant to be cheerful and friendly; an application usually sets it. A user prompt gives the immediate question or instruction, such as asking for a professional six-bullet executive summary, and may come from a human or an application while remaining subject to the system prompt. Conversation history. Conversation history is the collection or summary of earlier prompts and responses that a generative AI application includes in later prompts to preserve ongoing context. For example, earlier discussion of AI adoption helps the model interpret a follow-up question about common privacy risks.",
+      "poster_asset_id": null,
+      "captions_asset_id": null,
+      "license": null,
+      "required": false,
+      "fallback": "text",
+      "provenance": [
+        {
+          "kind": "curriculum_derived",
+          "source_refs": [],
+          "note": "Required lesson objective, concept summaries, and graph relationships"
+        }
+      ]
+    }
+  ],
+  "brief_hash": "4eaa4b3bfaea3961517e947addd91198faa9e6ffb28e1e7682ebd19cd4402f35"
+}

@@ -1547,6 +1547,18 @@ def write_bundle(
             }
             manifest_path = _safe_bundle_relative_path(staging_dir, "manifest.json")
             manifest_path.write_text(_dump_json(manifest), encoding="utf-8")
+            provenance = trace.as_dict()
+            provenance["qualitative_gauntlet"] = {
+                "required": qualitative_required,
+                "compiled_artifact_sha256": trace.artifact_sha256,
+                "covered_unit_count": len(gauntlet_record_provenance),
+                "records": gauntlet_record_provenance,
+            }
+            audit_path = _safe_bundle_relative_path(staging_dir, "publication-audit.json")
+            audit_path.write_text(_dump_json({
+                "provenance": provenance,
+                "entities_sha256": hash_data(entities),
+            }), encoding="utf-8")
 
             # Re-run both gates while still holding the same lock, immediately
             # before the atomic directory promotion and state commit.

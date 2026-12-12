@@ -287,6 +287,53 @@ Each run writes a folder under `outputs/run-YYYYMMDD-HHMMSS/` containing:
 streamlit run ui/app.py
 ```
 
+## Learning Guides v2
+
+`course guides` builds source-grounded, beginner-friendly guides alongside the
+existing `materials-v1` pipeline. One selected base lesson receives one guide
+that prepares the learner for Levels 1–3. The canonical artifact is typed JSON;
+the HTML preview is deterministic, responsive, token-driven, and contains no
+generated executable code.
+
+```bash
+# Agent planning (or add --offline for the deterministic fallback)
+python main.py course guides plan courses/ai-901
+
+# Build one lesson's A/B/C drafts, judge them, and publish one final guide
+python main.py course guides build courses/ai-901 --lesson vectors-and-the-transformer
+
+# Pilot every selected guide in one module before building the full course
+python main.py course guides build courses/ai-901 --module <module-key>
+python main.py course guides validate courses/ai-901 --module <module-key>
+
+# Human review controls: choose another audited draft, or edit and pin a block
+python main.py course guides select-draft courses/ai-901 --lesson vectors-and-the-transformer --variant b
+python main.py course guides edit-block courses/ai-901 --lesson vectors-and-the-transformer --block mental-model --field text --value "Build the vector mental model"
+
+# Produce accessible 3D posters, captions, and optional trusted-template Manim MP4s
+python main.py course guides render-media courses/ai-901 --lesson vectors-and-the-transformer
+python main.py course guides render-media courses/ai-901 --lesson vectors-and-the-transformer --manim
+
+# Publish rendered files through MinIO's S3-compatible API, then validate/package
+python main.py course guides publish-assets courses/ai-901 --lesson vectors-and-the-transformer
+python main.py course guides validate courses/ai-901
+python main.py course guides preview courses/ai-901
+python main.py course guides package courses/ai-901 --version 1
+```
+
+Set `TECHLINGO_GUIDES_OFFLINE=1` for deterministic tests and fixture builds.
+MinIO publishing reads `TECHLINGO_MINIO_ENDPOINT`, `TECHLINGO_MINIO_BUCKET`,
+`TECHLINGO_MINIO_ACCESS_KEY`, `TECHLINGO_MINIO_SECRET_KEY`, and optional
+`TECHLINGO_MINIO_REGION`. Packages contain object metadata and accessible
+fallbacks, never media binaries. See `LEARNING_GUIDES_V2_APP_HANDOFF.md` for
+import, progress, runtime, feature-flag, and telemetry behavior.
+
+The Next.js admin app exposes **Guide Studio** at `/guides`. It shows planner
+rationales and evidence, side-by-side draft/judge results, publication state,
+and phone/tablet/desktop plus light/dark learner previews. Set
+`TECHLINGO_COURSES_ROOT` when the course workspaces do not live in the
+repository's `courses/` directory.
+
 ## Development
 
 ```bash

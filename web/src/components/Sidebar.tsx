@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Zap, Settings, Box } from "lucide-react";
+import { Home, Zap, Settings, Box, BookOpen } from "lucide-react";
 
 export default function Sidebar() {
     const pathname = usePathname();
@@ -47,6 +47,11 @@ export default function Sidebar() {
                 <Link href="/viewer" className={`sidebar-link ${pathname === "/viewer" ? "active" : ""}`}>
                     <Box size={20} />
                     Run Viewer
+                </Link>
+
+                <Link href="/guides" className={`sidebar-link ${pathname.startsWith("/guides") ? "active" : ""}`}>
+                    <BookOpen size={20} />
+                    Guide Studio
                 </Link>
             </div>
 

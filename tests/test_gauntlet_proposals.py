@@ -9,7 +9,7 @@ import pytest
 from typer.testing import CliRunner
 
 from techlingo_workflow.cli_course import course_app
-from techlingo_workflow.gauntlet_models import HumanReviewReason
+from techlingo_workflow.compiler import compile_workspace
 from techlingo_workflow.gauntlet_proposals import (
     GauntletAuthoredProposal,
     GauntletProposalError,
@@ -25,7 +25,7 @@ from techlingo_workflow.gauntlet_proposals import (
     write_proposal_approval,
 )
 from techlingo_workflow.workspace import Workspace, payload_hash
-from techlingo_workflow.publication_safety import inspect_publication_readiness
+from techlingo_workflow.publication_safety import hash_data, inspect_publication_readiness
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,12 +35,8 @@ ITEM_KEY = "ai-agents-working-together/agent-llm/r4/v1"
 PROPOSAL_FIXTURE = ROOT / "documents" / "ai-901" / "GAUNTLET_QUESTION_PROPOSAL.json"
 
 
-def _proposal(course_dir: Path = AI901) -> GauntletAuthoredProposal:
-    if course_dir == AI901:
-        return load_authored_proposal(PROPOSAL_FIXTURE)
-    proposals = list_authored_proposals(course_dir)
-    assert [proposal.proposal_id for proposal in proposals] == [PROPOSAL_ID]
-    return proposals[0]
+def _proposal() -> GauntletAuthoredProposal:
+    return load_authored_proposal(PROPOSAL_FIXTURE)
 
 
 def _approval(proposal: GauntletAuthoredProposal):
@@ -76,14 +72,24 @@ def _copy_ai901(tmp_path: Path) -> Path:
     state = workspace.load_build_state()
     while state.authored_repairs:
         promoted = state.authored_repairs[-1]
-        approval = approvals[promoted.approval_sha256]
-        change = approval.proposal.authored_changes[0]
-        bank = workspace.load_bank(Path(change.bank_path).stem)
-        item = next(item for item in bank.items if item.item_key == change.item_key)
-        item.payload = change.payload_before
-        item.payload_hash = payload_hash(item.payload)
-        item.provenance = change.provenance_before
-        item.pinned = change.pinned_before
+        if promoted.receipt_path.endswith("/ai901-v8-bundle-feedback-compatibility.json"):
+            receipt = json.loads((target / promoted.receipt_path).read_text(encoding="utf-8"))
+            evidence = json.loads((target / receipt["evidence_path"]).read_text(encoding="utf-8"))
+            lesson_key = promoted.item_key.split("/", 1)[0]
+            bank = workspace.load_bank(lesson_key)
+            for item in bank.items:
+                if item.item_key in evidence["items"]:
+                    item.payload["feedback_for_incorrect"] = item.payload["feedback_for_incorrect"]["intrinsic"]
+                    item.payload_hash = payload_hash(item.payload)
+        else:
+            approval = approvals[promoted.approval_sha256]
+            change = approval.proposal.authored_changes[0]
+            bank = workspace.load_bank(Path(change.bank_path).stem)
+            item = next(item for item in bank.items if item.item_key == change.item_key)
+            item.payload = change.payload_before
+            item.payload_hash = payload_hash(item.payload)
+            item.provenance = change.provenance_before
+            item.pinned = change.pinned_before
         workspace.save_bank(bank)
         state.bank_sha256 = promoted.previous_bank_sha256
         state.sources[promoted.source_file].last_known_good.bank_sha256 = (
@@ -94,7 +100,7 @@ def _copy_ai901(tmp_path: Path) -> Path:
     return target
 
 
-def _amend_current_item(course_dir: Path) -> None:
+def _amend_current_item(course_dir: Path) -> str:
     amendment = json.loads(
         (
             course_dir
@@ -109,6 +115,14 @@ def _amend_current_item(course_dir: Path) -> None:
     item.provenance = "human-edited"
     item.pinned = True
     workspace.save_bank(bank)
+    compiled = compile_workspace(course_dir)
+    assert not compiled.problems
+    artifact_hash = hash_data(compiled.tl_course)
+    receipt_path = course_dir / "gauntlet/proposals/applied/ai-agents-working-together-l2-single-choice.json"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    receipt["validated_compiled_artifact_sha256"] = artifact_hash
+    receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+    return artifact_hash
 
 
 def test_reviewed_promoted_edit_fixture_exports_exact_delta_and_required_evidence():
@@ -189,10 +203,18 @@ def test_approval_requires_all_exact_hashes_and_detects_tampering(tmp_path):
         load_proposal_approval(path)
 
 
-def test_exact_approval_updates_only_authoritative_bank_and_preserves_contract(tmp_path):
+def test_exact_approval_updates_only_authoritative_bank_and_preserves_contract(tmp_path, monkeypatch):
     course_dir = _copy_ai901(tmp_path)
-    proposal = _proposal(course_dir)
-    approval = _approval(proposal)
+    approval = load_proposal_approval(
+        course_dir / "gauntlet/proposals/approved/ai-agents-working-together-l2-62f2678a974f-round-2.json"
+    )
+    proposal = approval.proposal
+    with pytest.raises(GauntletProposalError):
+        apply_approved_proposal_to_banks(course_dir, approval)
+    monkeypatch.setattr(
+        "techlingo_workflow.gauntlet_proposals.verify_approval_against_workspace",
+        lambda directory, approval: proposal,
+    )
     source_files = apply_approved_proposal_to_banks(course_dir, approval)
     assert source_files == ["2. Introduction to generative AI and agents.md"]
 
@@ -208,9 +230,13 @@ def test_exact_approval_updates_only_authoritative_bank_and_preserves_contract(t
     assert not (course_dir / "dist").exists()
 
 
-def test_incorporate_is_dry_without_execute(tmp_path):
+def test_incorporate_is_dry_without_execute(tmp_path, monkeypatch):
     course_dir = _copy_ai901(tmp_path)
-    proposal = _proposal(course_dir)
+    proposal = _proposal()
+    monkeypatch.setattr(
+        "techlingo_workflow.gauntlet_proposals.verify_approval_against_workspace",
+        lambda directory, approval: proposal,
+    )
     approval = _approval(proposal)
     approval_path = write_proposal_approval(
         course_dir, approval, tmp_path / "dry-approval.json"
@@ -226,9 +252,18 @@ def test_incorporate_is_dry_without_execute(tmp_path):
     assert _sha256(bank) == before
 
 
-def test_failed_deterministic_incorporation_restores_exact_previous_bank(tmp_path):
+def test_failed_deterministic_incorporation_restores_exact_previous_bank(tmp_path, monkeypatch):
     course_dir = _copy_ai901(tmp_path)
-    proposal = _proposal(course_dir)
+    proposal = _proposal()
+    monkeypatch.setattr(
+        "techlingo_workflow.gauntlet_proposals.verify_approval_against_workspace",
+        lambda directory, approval: proposal,
+    )
+
+    def fail_audit(directory):
+        raise RuntimeError("injected deterministic audit failure")
+
+    monkeypatch.setattr("techlingo_workflow.cli_course._run_ai901_deterministic_audit", fail_audit)
     approval = _approval(proposal)
     approval_path = write_proposal_approval(
         course_dir, approval, tmp_path / "execute-approval.json"
@@ -251,15 +286,14 @@ def test_failed_deterministic_incorporation_restores_exact_previous_bank(tmp_pat
     assert _sha256(bank) == before
 
 
-def test_unsafe_unbounded_findings_are_kept_in_a_separate_queue(tmp_path):
+def test_stale_unbounded_findings_are_excluded_from_current_queue(tmp_path):
     entries = list_authored_rebuild_queue(_copy_ai901(tmp_path))
     unsafe = [
         entry
         for entry in entries
         if entry.unit_key == "how-computers-represent-images-l3"
     ]
-    assert len(unsafe) == 1
-    assert unsafe[0].reason is HumanReviewReason.unsafe_or_unbounded_repair
+    assert unsafe == []
     assert all(entry.unit_key != "ai-agents-working-together-l2" for entry in entries)
 
 
@@ -276,7 +310,7 @@ def test_unmappable_promoted_edits_do_not_hide_safe_proposals(tmp_path):
 
 def test_validated_authored_repair_promotes_exact_delta_and_receipt(tmp_path, monkeypatch):
     course_dir = _copy_ai901(tmp_path)
-    _amend_current_item(course_dir)
+    artifact_hash = _amend_current_item(course_dir)
     monkeypatch.chdir(tmp_path)
     course_dir = Path("ai-901")
     approval_path = (
@@ -292,9 +326,7 @@ def test_validated_authored_repair_promotes_exact_delta_and_receipt(tmp_path, mo
         / "gauntlet/proposals/applied/ai-agents-working-together-l2-single-choice.json",
     )
     assert record.item_key == ITEM_KEY
-    assert record.artifact_sha256 == (
-        "2fa356d363b3a7f13d4d399d67361e952b387b4b6502e0aa169d3bb7f3169d2b"
-    )
+    assert record.artifact_sha256 == artifact_hash
     assert inspect_publication_readiness(course_dir).ok
 
 

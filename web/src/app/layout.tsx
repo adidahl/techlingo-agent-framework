@@ -4,9 +4,7 @@ import "@digdir/designsystemet-theme";
 import "@digdir/designsystemet-css";
 import "./globals.css";
 import { ThemeProvider } from "../components/ThemeProvider";
-import Sidebar from "../components/Sidebar";
-import Header from "../components/Header";
-import styles from "./layout.module.css";
+import AppChrome from "../components/AppChrome";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,13 +30,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <ThemeProvider>
-          <div className={styles.layoutContainer}>
-            <Sidebar />
-            <div className={styles.mainWrapper}>
-              <Header />
-              <main className={styles.content}>{children}</main>
-            </div>
-          </div>
+          <AppChrome>{children}</AppChrome>
         </ThemeProvider>
       </body>
     </html>

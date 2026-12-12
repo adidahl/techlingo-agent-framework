@@ -597,7 +597,8 @@ def test_bundle_manifest_and_build_state_capture_exact_trace_hashes():
         compiled = compile_workspace(ws.root)
         out = write_bundle(ws.root, compiled)
         manifest = json.loads((out.bundle_dir / "manifest.json").read_text(encoding="utf-8"))
-        provenance = manifest["provenance"]
+        audit = json.loads((out.bundle_dir / "publication-audit.json").read_text(encoding="utf-8"))
+        provenance = audit["provenance"]
         assert provenance["artifact_sha256"] == hash_data(compiled.tl_course)
         assert provenance["bank_sha256"] == banks_sha256(compiled.banks)
         assert provenance["source_hashes"] == {
@@ -613,7 +614,7 @@ def test_bundle_manifest_and_build_state_capture_exact_trace_hashes():
         assert provenance["course_meta_sha256"] == hash_data(ws.load_meta())
         assert provenance["curriculum_sha256"] == hash_data(ws.load_curriculum())
         assert provenance["concept_graph_sha256"] == hash_data(ws.load_graph())
-        assert manifest["entities_sha256"] == hash_data(manifest["entities"])
+        assert audit["entities_sha256"] == hash_data(manifest["entities"])
         qualitative = provenance["qualitative_gauntlet"]
         assert qualitative == {
             "required": False,
@@ -811,8 +812,8 @@ def test_exact_qualitative_records_publish_and_are_hash_referenced_in_manifest()
         compiled = compile_workspace(ws.root)
         record_paths = _write_exact_gauntlet_records(ws, compiled)
         out = write_bundle(ws.root, compiled)
-        manifest = json.loads((out.bundle_dir / "manifest.json").read_text(encoding="utf-8"))
-        qualitative = manifest["provenance"]["qualitative_gauntlet"]
+        audit = json.loads((out.bundle_dir / "publication-audit.json").read_text(encoding="utf-8"))
+        qualitative = audit["provenance"]["qualitative_gauntlet"]
         assert qualitative["required"] is True
         assert qualitative["compiled_artifact_sha256"] == hash_data(compiled.tl_course)
         assert qualitative["covered_unit_count"] == len(record_paths) == 2
