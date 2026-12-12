@@ -605,6 +605,321 @@ def _compose_lesson_levels(
 # ---------------------------------------------------------------------------
 
 
+def _primary_items(active: list[BankItem], lo: int, hi: int, *, all_r5: bool = False) -> list[BankItem]:
+    """Return the lowest variant in each eligible cell.
+
+    This is the level's first pass. Later passes may consume the other unseen
+    variants, but starting cell-first keeps rung coverage broad before any
+    concept receives a second question.
+    """
+    best: dict[tuple[Optional[str], int], BankItem] = {}
+    r5_items: list[BankItem] = []
+    for it in active:
+        if not (lo <= it.rung <= hi):
+            continue
+        if all_r5 and it.rung == 5:
+            r5_items.append(it)
+            continue
+        cell = (it.concept_id, it.rung)
+        cur = best.get(cell)
+        if cur is None or it.variant < cur.variant:
+            best[cell] = it
+    return list(best.values()) + r5_items
+
+
+def _concept_order(items: list[BankItem], preferred: list[str]) -> list[str]:
+    order = list(dict.fromkeys(preferred))
+    for item in items:
+        if item.concept_id and item.concept_id not in order:
+            order.append(item.concept_id)
+    return order
+
+
+def _take_round_robin(
+    candidates: list[BankItem],
+    *,
+    limit: int,
+    selected: list[BankItem],
+    selected_keys: set[str],
+    concept_counts: Counter[str],
+    progression_seen: set[str],
+    concept_order: list[str],
+    allow_seen: bool = False,
+) -> int:
+    """Take candidates concept-by-concept with a two-per-concept cap.
+
+    ``allow_seen`` is reserved for the explicit recycle budget. Even then, an
+    unseen variant wins over a previously used question.
+    """
+    if limit <= 0:
+        return 0
+    by_concept: dict[str, list[BankItem]] = {}
+    for item in candidates:
+        if (
+            not item.concept_id
+            or item.item_key in selected_keys
+            or (item.item_key in progression_seen and not allow_seen)
+        ):
+            continue
+        by_concept.setdefault(item.concept_id, []).append(item)
+    for values in by_concept.values():
+        values.sort(
+            key=lambda item: (
+                item.item_key in progression_seen,
+                item.rung,
+                item.variant,
+                item.item_key,
+            )
+        )
+
+    ordered = [concept_id for concept_id in concept_order if concept_id in by_concept]
+    added = 0
+    while added < limit:
+        progressed = False
+        for concept_id in ordered:
+            if added >= limit:
+                break
+            if concept_counts[concept_id] >= 2:
+                continue
+            pool = by_concept[concept_id]
+            while pool and (
+                pool[0].item_key in selected_keys
+                or (pool[0].item_key in progression_seen and not allow_seen)
+            ):
+                pool.pop(0)
+            if not pool:
+                continue
+            item = pool.pop(0)
+            selected.append(item)
+            selected_keys.add(item.item_key)
+            concept_counts[concept_id] += 1
+            added += 1
+            progressed = True
+        if not progressed:
+            break
+    return added
+
+
+def _easy_to_hard_without_adjacency(items: list[BankItem], position: dict[str, int]) -> list[BankItem]:
+    """Stable easy-to-hard ordering with only the swaps needed for adjacency."""
+    remaining = sorted(items, key=lambda item: (item.rung, position.get(item.item_key, 10**9), item.item_key))
+    ordered: list[BankItem] = []
+    while remaining:
+        previous = ordered[-1].concept_id if ordered else None
+        index = -1
+        for candidate_index, candidate in enumerate(remaining):
+            if previous is not None and candidate.concept_id == previous:
+                continue
+            after = remaining[:candidate_index] + remaining[candidate_index + 1 :]
+            counts = Counter(item.concept_id for item in after)
+            slots = len(after)
+            feasible = all(
+                count <= (slots // 2 if concept_id == candidate.concept_id else (slots + 1) // 2)
+                for concept_id, count in counts.items()
+            )
+            if feasible:
+                index = candidate_index
+                break
+        if index < 0:
+            ordered.extend(remaining)
+            break
+        ordered.append(remaining.pop(index))
+    return ordered
+
+
+def _rung_phases(level: int, levels: int) -> tuple[list[list[int]], list[int]]:
+    """Current-content phases followed by prior-curriculum backfill phases."""
+    if levels == 2:
+        if level == 1:
+            return [[1, 2]], [1, 2, 3, 4, 5]
+        return [[3, 4, 5], [1, 2]], [3, 4, 5, 1, 2]
+    if level == 1:
+        return [[1, 2]], [1, 2, 3, 4, 5]
+    if level == 2:
+        return [[3, 4], [1, 2]], [3, 4, 1, 2, 5]
+    # Level 3 deliberately exhausts unseen R5 before stepping down through
+    # unseen R4/R3 variants. R1/R2 are only a last current-lesson fallback.
+    return [[5], [4], [3], [2], [1]], [5, 4, 3, 2, 1]
+
+
+def _compose_consistent_levels(
+    lesson: CurriculumLesson,
+    bank: LessonBank,
+    cfg: CompileConfig,
+    progression_seen: set[str],
+    prior_items: list[BankItem],
+) -> tuple[list[_UnitSpec], list[str], list[str]]:
+    """Compile every progression level to the configured exact size.
+
+    Current lesson material always wins. Only unseen variants are eligible;
+    when a lesson is thin, unseen items from earlier curriculum lessons fill
+    the remaining slots. Future lessons are never visible to this function.
+    """
+    lesson_concepts = set(lesson.concepts)
+    active = [item for item in _active_items(bank) if item.concept_id in lesson_concepts]
+    all_visible = active + prior_items
+    prior_keys = {item.item_key for item in prior_items}
+    position = {item.item_key: i for i, item in enumerate(all_visible)}
+    current_order = _concept_order(active, lesson.concepts)
+    prior_curriculum_order = _concept_order(prior_items, [])
+    ranges = _level_rung_ranges(cfg.levels)
+    specs: list[_UnitSpec] = []
+    notes: list[str] = []
+    problems: list[str] = []
+    target = cfg.level_session_size or cfg.session_size_hint
+    for n, (lo, hi) in enumerate(ranges, start=1):
+        items: list[BankItem] = []
+        selected_keys: set[str] = set()
+        concept_counts: Counter[str] = Counter()
+        current_phases, prior_rung_order = _rung_phases(n, cfg.levels)
+
+        # Primary pass: one lowest variant per current (concept, rung) cell.
+        primary = _primary_items(active, lo, hi, all_r5=(n == 3 and cfg.levels == 3))
+        _take_round_robin(
+            primary,
+            limit=target,
+            selected=items,
+            selected_keys=selected_keys,
+            concept_counts=concept_counts,
+            progression_seen=progression_seen,
+            concept_order=current_order,
+        )
+
+        # Unseen current variants. For L3 this is explicitly R5 -> R4/R3 ->
+        # R2/R1. For L2 the lower-rung phase is the existing recycle pool.
+        for rungs in current_phases:
+            if len(items) >= target:
+                break
+            candidates = [item for item in active if item.rung in rungs]
+            _take_round_robin(
+                candidates,
+                limit=target - len(items),
+                selected=items,
+                selected_keys=selected_keys,
+                concept_counts=concept_counts,
+                progression_seen=progression_seen,
+                concept_order=current_order,
+            )
+
+        # Current content outranks review filler. L1/L2 never consume R5 early.
+        if len(items) < target:
+            allowed = {1, 2} if n < cfg.levels else {1, 2, 3, 4, 5}
+            _take_round_robin(
+                [item for item in active if item.rung in allowed],
+                limit=target - len(items),
+                selected=items,
+                selected_keys=selected_keys,
+                concept_counts=concept_counts,
+                progression_seen=progression_seen,
+                concept_order=current_order,
+            )
+
+        # Controlled repetition: the existing recycle ratio may revisit one
+        # previous-range question per selected concept. It is the only path
+        # that allows a progression item to recur; exact repeats are never used
+        # as unbounded filler.
+        if n >= 2 and len(items) < target:
+            quota = float(cfg.recycle.get(f"l{n}", DEFAULT_RECYCLE.get(f"l{n}", 0.0)))
+            recycle_limit = min(
+                target - len(items),
+                _round_half_up(quota * len(current_order)),
+            )
+            previous_lo, previous_hi = ranges[n - 2]
+            _take_round_robin(
+                [
+                    item
+                    for item in active
+                    if previous_lo <= item.rung <= previous_hi
+                ],
+                limit=recycle_limit,
+                selected=items,
+                selected_keys=selected_keys,
+                concept_counts=concept_counts,
+                progression_seen=progression_seen,
+                concept_order=current_order,
+                allow_seen=True,
+            )
+
+        # Earlier curriculum only. Each rung preference is a separate pass so
+        # level-appropriate prior material wins before the fallback rungs.
+        # Draw from concepts with the largest unseen reserve first; this avoids
+        # spending the last variant of a scarce concept while an abundant one
+        # is available for the same backfill role.
+        unseen_reserve = Counter(
+            item.concept_id
+            for item in prior_items
+            if item.concept_id and item.item_key not in progression_seen
+        )
+        prior_position = {
+            concept_id: index for index, concept_id in enumerate(prior_curriculum_order)
+        }
+        prior_order = sorted(
+            prior_curriculum_order,
+            key=lambda concept_id: (
+                -unseen_reserve[concept_id],
+                prior_position[concept_id],
+            ),
+        )
+        before_backfill = len(items)
+        for rung in prior_rung_order:
+            if len(items) >= target:
+                break
+            _take_round_robin(
+                [item for item in prior_items if item.rung == rung],
+                limit=target - len(items),
+                selected=items,
+                selected_keys=selected_keys,
+                concept_counts=concept_counts,
+                progression_seen=progression_seen,
+                concept_order=prior_order,
+            )
+        backfill_count = len(items) - before_backfill
+
+        items = _easy_to_hard_without_adjacency(items, position)
+        if len({item.item_key for item in items}) != len(items):
+            raise AssertionError(f"duplicate item within unit {lesson.key}-l{n}")
+        if any(a.concept_id == b.concept_id for a, b in zip(items, items[1:])):
+            problems.append(
+                f"lesson '{lesson.key}' level {n}: could not avoid adjacent questions for the "
+                "same concept; add eligible concepts or earlier review material"
+            )
+        if len(items) != target:
+            eligible = {
+                item.item_key
+                for item in all_visible
+                if item.concept_id and item.item_key not in progression_seen
+            }
+            problems.append(
+                f"lesson '{lesson.key}' level {n}: needs exactly {target} questions but only "
+                f"{len(items)} fit the unseen current-plus-prior pool under the two-per-concept cap "
+                f"({len(eligible)} unseen item(s) visible). Add concepts/variants to this or an "
+                "earlier lesson; future lessons and repeats beyond the configured recycle budget "
+                "are not eligible."
+            )
+        flashcards = list(bank.flashcards) if n == 1 else []  # flashcards attach to Foundations only
+        progression_seen.update(item.item_key for item in items)
+        specs.append(
+            _UnitSpec(
+                import_key=f"{lesson.key}-l{n}",
+                title=f"{lesson.title} · Level {n}",
+                slo=lesson.slo,
+                kind=f"l{n}",
+                items=items,
+                flashcards=flashcards,
+                item_statuses={
+                    item.item_key: "review" if item.item_key in prior_keys else "new"
+                    for item in items
+                },
+            )
+        )
+        if backfill_count:
+            notes.append(
+                f"lesson '{lesson.key}' level {n}: {backfill_count}/{target} questions backfilled "
+                "from earlier curriculum"
+            )
+    return specs, notes, problems
+
+
 def _sample_review(
     pass1_order: list[str],
     pass2_order: list[str],
@@ -912,6 +1227,9 @@ def compile_workspace(course_dir: str | Path) -> CompiledCourse:
     modules: list[TLModule] = []
     skipped: list[str] = []
     relaxations_by_unit: dict[str, tuple[ConstraintRelaxation, ...]] = {}
+    progression_seen: set[str] = set()
+    prior_items: list[BankItem] = []
+    progression_problems: list[str] = []
     for module in curriculum.modules:
         units: list[TLUnit] = []
         for lesson in module.lessons:
@@ -932,6 +1250,17 @@ def compile_workspace(course_dir: str | Path) -> CompiledCourse:
                 )
                 seen.update(it.item_key for it in spec.items)
                 specs = [spec]
+            elif cfg.backfill_prior_lessons:
+                specs, lesson_notes, lesson_problems = _compose_consistent_levels(
+                    lesson, bank, cfg, progression_seen, prior_items
+                )
+                notes.extend(lesson_notes)
+                progression_problems.extend(lesson_problems)
+                lesson_concepts = set(lesson.concepts)
+                prior_items.extend(
+                    item for item in _active_items(bank) if item.concept_id in lesson_concepts
+                )
+                seen.update(item.item_key for spec in specs for item in spec.items)
             else:
                 specs, lesson_notes = _compose_lesson_levels(lesson, bank, concepts_by_id, cfg, seen)
                 notes.extend(lesson_notes)
@@ -980,6 +1309,7 @@ def compile_workspace(course_dir: str | Path) -> CompiledCourse:
         modules=modules,
     )
     problems = validate_techlingo_course(tl_course)
+    problems.extend(progression_problems)
     problems.extend(
         f"duplicate bank lesson identity: {lesson!r}"
         for lesson in sorted(duplicate_bank_lessons)

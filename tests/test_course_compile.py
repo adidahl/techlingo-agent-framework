@@ -13,7 +13,12 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from techlingo_workflow.compiler import build_concept_registry, compile_workspace, write_bundle
+from techlingo_workflow.compiler import (
+    _compose_consistent_levels,
+    build_concept_registry,
+    compile_workspace,
+    write_bundle,
+)
 from techlingo_workflow.course_build import (
     BuildPlan,
     _insert_modules,
@@ -670,6 +675,37 @@ def _units_by_key(compiled) -> dict[str, object]:
 
 def _item_keys(unit) -> list[str]:
     return [q.options["item_key"] for q in unit.exercises]
+
+
+def test_consistent_levels_fill_from_earlier_lessons_without_reusing_items():
+    def items(concept: str, rung: int) -> list[BankItem]:
+        return [
+            BankItem(
+                item_key=f"{concept}/r{rung}/v{variant}",
+                concept_id=concept,
+                rung=rung,
+                variant=variant,
+                payload={},
+                payload_hash="test",
+            )
+            for variant in (1, 2)
+        ]
+
+    lesson = CurriculumLesson(key="current", title="Current", slo="Apply a concept", concepts=["current"])
+    bank = LessonBank(lesson=lesson.key, module="module", items=items("current", 1) + items("current", 3))
+    cfg = CompileConfig(levels=2, level_session_size=4, backfill_prior_lessons=True)
+    prior = items("earlier", 1) + items("earlier", 3)
+    specs, notes, problems = _compose_consistent_levels(lesson, bank, cfg, set(), prior)
+
+    assert not problems
+    assert len(notes) == 2
+    assert [len(spec.items) for spec in specs] == [4, 4]
+    assert len({item.item_key for spec in specs for item in spec.items}) == 8
+    for spec in specs:
+        assert list(spec.item_statuses.values()).count("review") == 2
+
+    _, _, problems = _compose_consistent_levels(lesson, bank, cfg, set(), [])
+    assert sum("needs exactly 4 questions" in problem for problem in problems) == 2
 
 
 def test_compile_workspace_produces_valid_flat_course():

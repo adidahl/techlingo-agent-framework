@@ -252,6 +252,7 @@ class CompileConfig(BaseModel):
     # Opt-in exact progression budget.  Legacy workspaces retain their
     # coverage-first shape until they explicitly declare this release contract.
     level_session_size: int | None = Field(default=None, ge=1, le=100)
+    backfill_prior_lessons: bool = Field(default=False, exclude_if=lambda enabled: not enabled)
     # Progression sessions and review sessions are distinct product contracts.
     # Keep the former at the app's 12-question default while making the latter
     # an explicit, deterministic release budget.

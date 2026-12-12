@@ -93,6 +93,12 @@ scheduler orders flat lessons, levels, checkpoints, final review, and runtime
 practice selections without changing selected content or answers. The emitted
 artifact is revalidated and ships with `quality_report.json`.
 
+Set `backfill_prior_lessons: true` in `compile.yaml` to fill exact-size
+progression sessions with unused questions from earlier lessons when the
+current lesson is short. The target is `level_session_size`, or
+`session_size_hint` when no explicit level size is set. Compilation reports
+any level that cannot reach the target within the two-questions-per-concept cap.
+
 ```bash
 # Read-only deterministic audit; optional JSON has exact unit/item paths.
 python main.py course quality courses/ai-901 --output /tmp/ai901-quality.json
