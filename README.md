@@ -1,5 +1,7 @@
 # TechLingo Agent Framework
 
+For fetching and exporting course source materials independently of course generation, see the [course materials importer guide](IMPORTER_README.md).
+
 A framework for building and deploying AI agents.
 
 ## Getting Started

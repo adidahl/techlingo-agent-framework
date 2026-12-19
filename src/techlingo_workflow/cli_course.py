@@ -68,6 +68,24 @@ def _resolve_model_or_die(backend: Optional[str], model_id: Optional[str]) -> st
     return model_label
 
 
+@course_app.command("import")
+def import_materials(
+    course_dir: Path = typer.Argument(..., help="Course directory."),
+    url: list[str] = typer.Option(..., "--url", help="Microsoft Learn path or module URL; repeatable."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Preview discovered modules and units."),
+    refresh: bool = typer.Option(False, "--refresh", help="Update unedited importer-managed files."),
+    include_content: bool = typer.Option(False, "--include-content", help="Export lesson text you have permission to copy."),
+    images: bool = typer.Option(False, "--images", help="Include images you have permission to copy."),
+) -> None:
+    """Import source materials into the course directory."""
+    from techlingo_importer.importer import ImportError, run_import
+
+    try:
+        run_import(course_dir / "materials", url, dry_run=dry_run, refresh=refresh, content=include_content, images=images, echo=typer.echo)
+    except (ImportError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
 @course_app.command()
 def init(
     course_dir: Path = typer.Argument(..., help="Workspace directory to create (e.g. courses/ai-901)."),
